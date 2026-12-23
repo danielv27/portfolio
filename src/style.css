@@ -1,44 +1,104 @@
-@import "v-network-graph/lib/style.css";
-@import "@egjs/vue3-flicking/dist/flicking.css";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/onest";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-    background-color: #1F2833;
-    font-family: 'Roboto', sans-serif;
+@layer base {
+    html {
+        scrollbar-color: #2f6bf2 #d6dfeb;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    /* Only once the page is in place, so a refresh doesn't scroll its way back. */
+    html.settled {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-paper font-body text-ink antialiased;
+        font-size: 1.0625rem;
+        line-height: 1.6;
+        overflow-x: clip;
+    }
+
+    ::selection {
+        background: #ff7d70;
+        color: #0c1a33;
+    }
+
+    h1, h2, h3 {
+        @apply font-display;
+        text-wrap: balance;
+        letter-spacing: -0.03em;
+        line-height: 1.08;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    :focus-visible {
+        outline: 3px solid currentColor;
+        outline-offset: 4px;
+        border-radius: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto !important;
+        }
+
+        *, *::before, *::after {
+            transition-duration: 0.01ms !important;
+            animation-duration: 0.01ms !important;
+        }
+    }
 }
 
-.nested-enter-active,
-.nested-leave-active {
-    transition: all 0.3s ease-in-out;
-}
+@layer components {
+    .btn {
+        @apply inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold;
+        touch-action: manipulation;
+        transition: background-color 0.25s, color 0.25s, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-/* delay leave of parent element */
-.nested-leave-active {
-    transition-delay: 0.25s;
-}
+    .btn:active {
+        transform: scale(0.96);
+    }
 
-/* Transition with nested animation (requires wrapping an element ina transition with name nested */
-.nested-enter-from,
-.nested-leave-to {
-    transform: translateX(30px);
-    opacity: 0;
-}
+    .btn-solid {
+        @apply bg-ink text-white hover:bg-cobalt;
+    }
 
-/* we can also transition nested elements using nested selectors */
-.nested-enter-active .inner,
-.nested-leave-active .inner {
-    transition: all 0.3s ease-in-out;
-}
+    .btn-line {
+        box-shadow: inset 0 0 0 2px currentColor;
+    }
 
-/* delay enter of nested element */
-.nested-enter-active .inner {
-    transition-delay: 0.25s;
-}
+    .btn-line:hover {
+        @apply bg-ink text-white;
+    }
 
-.nested-enter-from .inner,
-.nested-leave-to .inner {
-    transform: translateX(30px);
-    opacity: 0.001;
+    .link {
+        @apply font-semibold underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 5px;
+        transition: text-underline-offset 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .link:hover {
+        text-underline-offset: 9px;
+    }
+
+    .page {
+        @apply mx-auto w-full px-6 md:px-12;
+        max-width: 84rem;
+    }
+
+    /* On phones cards reach further out than plain text, so what is inside keeps a readable width. */
+    @media (max-width: 767px) {
+        .bleed {
+            margin-inline: -0.75rem;
+        }
+    }
 }
