@@ -14,7 +14,7 @@
             <span>{{ period(job) }} <span class="whitespace-nowrap">({{ duration(job) }})</span></span>
             <a v-if="job.product" :href="job.product.link" target="_blank" rel="noopener" class="font-semibold underline decoration-2 underline-offset-4">{{ job.product.name }}</a>
           </p>
-          <ul class="mt-8 max-w-[56ch] list-disc space-y-4 pl-5 md:mt-7 md:space-y-2.5">
+          <ul class="mt-8 list-disc space-y-3 pl-5 md:mt-7 md:space-y-2.5 md:text-lg">
             <li v-for="point in job.points" :key="point" class="pl-1">{{ point }}</li>
           </ul>
         </div>
@@ -70,11 +70,11 @@ const jobs: Job[] = [
     start: [2025, 1],
     link: 'https://www.myparcel.com',
     points: [
-      'Design and build integrations with carriers, marketplaces and warehouses, including labels and returns',
-      'Built the warehouse integrations from scratch, with a template that sets up new services automatically',
-      'Build the web apps that customers and staff use to manage shipments and track orders',
-      'Maintain the pipelines that test every service, check its security and release it',
-      'Help customers when something goes wrong and fix the cause in production',
+      'Build integrations with carriers and marketplaces',
+      'Set up the warehouse integrations from scratch',
+      'Build web apps to manage shipments and track orders',
+      'Maintain the pipelines that test, scan and release every service',
+      'Help customers and fix problems in production',
     ],
   },
   {
@@ -89,9 +89,9 @@ const jobs: Job[] = [
     link: 'https://www.dongit.nl',
     product: { name: 'Security Reporter', link: 'https://securityreporter.com' },
     points: [
-      'Core developer of Reporter, a platform for running and reporting penetration tests',
-      'Moved its Laravel frontend to a Vue.js app step by step, while the old one kept running',
-      'Set up Vitest and Playwright, and wrote the first frontend tests',
+      'Core developer of Reporter, a platform for penetration testing',
+      'Moved the frontend from Laravel to Vue.js, step by step',
+      'Set up the first frontend tests with Vitest and Playwright',
     ],
   },
   {
@@ -105,9 +105,9 @@ const jobs: Job[] = [
     end: [2023, 7],
     link: 'https://www.capisoft.nl',
     points: [
-      'Built complete web, mobile and desktop apps for clients, both frontend and backend',
-      'Led frontend development and planned features together with stakeholders',
-      'Took over existing codebases, adding tests before making changes',
+      'Built web, mobile and desktop apps for clients',
+      'Led the frontend work and helped plan new features',
+      'Added tests to existing codebases before changing them',
     ],
   },
 ]
@@ -133,7 +133,7 @@ const jobs: Job[] = [
     grid-template-columns: 1.1fr 1fr;
     align-items: center;
     gap: 4rem;
-    min-height: 35rem;
+    min-height: 31rem;
     margin-top: 2.5rem;
     border-radius: 2.5rem;
     padding: 3rem 3.5rem;

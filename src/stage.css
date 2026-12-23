@@ -25,9 +25,14 @@
   align-items: flex-start;
 }
 
-/* Five hobbies share this one, so each stays for a good while. */
+/* The space below keeps its text 1.45 screens from the hobbies, which console.ts counts on. */
+.step-openlf2 {
+  height: 275vh;
+  padding-bottom: 45vh;
+}
+
 .step-hobbies {
-  height: 430vh;
+  height: 130vh;
 }
 
 .step-hero + .step-hold,

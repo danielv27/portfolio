@@ -7,9 +7,11 @@ const INK = '#1746c7'
 /** A line drawing of the console. A cut through the model divides the drawing from the solid parts. */
 export function createBlueprint(
   root: THREE.Group, front: THREE.Group, back: THREE.Group,
-  { width, height, top, drawing, pill }: {
+  { width, height, top, drawing, pill, contour, steps }: {
     width: number; height: number; top: number; drawing: Drawing
     pill: (width: number, height: number, radius: number) => THREE.Shape
+    contour: (inset?: number, top?: number, bottom?: number) => THREE.Vector2[]
+    steps: [number, number]
   },
 ) {
   const solid = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 1e3)
@@ -41,12 +43,11 @@ export function createBlueprint(
     return new THREE.Vector2(Math.cos(angle) * r, Math.sin(angle) * r)
   })
   const box = (w: number, h: number) => at([-w, -h], [w, -h], [w, h], [-w, h])
-  const oval = (less: number) => pill(width - less, height - less, height / 2 - less / 2 - 0.02).getPoints(40)
   const arms = at([-0.34, -0.11], [-0.11, -0.11], [-0.11, -0.34], [0.11, -0.34], [0.11, -0.11], [0.34, -0.11],
     [0.34, 0.11], [0.11, 0.11], [0.11, 0.34], [-0.11, 0.34], [-0.11, 0.11], [-0.34, 0.11])
   const buttons = [[2.6, 0.77, circle(0.07, 3)], [2.87, 0.5, circle(0.055, 32)], [2.33, 0.5, box(0.05, 0.05)]] as const
   layer(front, [
-    { points: oval(0.02), z: top }, { points: oval(0.3), z: top }, { points: oval(0), z: 0.1 },
+    { points: contour(0.01, ...steps), z: top }, { points: contour(0.1, ...steps), z: top }, { points: contour(), z: 0.1 },
     { points: box(2, 1.133), z: top, y: 0.03 },
     { points: at([-2, -1.103], [2, 1.163]), z: top, open: true }, { points: at([-2, 1.163], [2, -1.103]), z: top, open: true },
     { points: circle(0.44), z: top, x: -2.6, y: 0.5 }, { points: arms, z: top + 0.1, x: -2.6, y: 0.5 },
@@ -56,12 +57,12 @@ export function createBlueprint(
     { points: at([-0.05, -0.05], [0.05, 0.05]), z: top + 0.09, x: 2.6, y: 0.23, open: true },
     { points: at([-0.05, 0.05], [0.05, -0.05]), z: top + 0.09, x: 2.6, y: 0.23, open: true },
     ...[[-2.52, 0.4], [2.24, 0.3], [2.58, 0.3]].map(([x, w]) => ({ points: pill(w, 0.14, 0.07).getPoints(12), z: top + 0.03, x, y: -0.89 })),
-    ...Array.from({ length: 28 }, (_, i) => ({
-      points: circle(0.02, 8), z: top, x: (i < 14 ? -1 : 1) * (2.2 + (i % 7) * 0.065), y: -1.1 - Math.floor((i % 14) / 7) * 0.07,
+    ...Array.from({ length: 12 }, (_, i) => ({
+      points: circle(0.025, 10), z: top, x: (i < 6 ? -1 : 1) * (2.92 + (i % 3) * 0.085), y: -0.32 - Math.floor((i % 6) / 3) * 0.085,
     })),
     { points: circle(0.06, 20), z: top, x: 2.2, y: 1.1 },
   ])
-  layer(back, [{ points: oval(0), z: -0.25 }, { points: oval(0.1), z: -0.42 }])
+  layer(back, [{ points: contour(), z: -0.25 }, { points: contour(0.05), z: -0.42 }])
 
   // The real thing is 182 by 83.5 mm.
   const x = width / 2

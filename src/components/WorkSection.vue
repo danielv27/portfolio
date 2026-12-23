@@ -15,7 +15,7 @@
         </div>
       </div>
       <RaymanProject />
-      <article class="step">
+      <article class="step step-hold step-openlf2">
         <div class="step-inner">
           <div class="step-text">
             <h3 class="text-2xl md:text-4xl">OpenLF2 Vita Edition</h3>

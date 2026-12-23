@@ -136,13 +136,13 @@ export function createHobbies(material: MaterialFactory, handheld: THREE.Group, 
     root.add(holder)
     return { holder, x, y, scale, lift: 0 }
   }
-  // Gym, running, padel, guitar, games: from left to right and top to bottom, like the list.
+  // Guitar, padel, gym, running, games: from left to right and top to bottom, like the list.
   const items = [
-    place(dumbbell(), -1.75, 2.0, 0.95, [0.35, -0.5, 0.3]),
-    place(stopwatch(), 0.35, 1.75, 0.88, [-0.2, 0.35, -0.12]),
-    place(padel(), -1.7, -0.45, 0.92, [-0.15, 0.4, 0.38]),
-    place(guitar(), 1.95, 0.3, 0.92, [-0.1, -0.35, -0.5]),
-    place(handheld, 0.75, -2.45, 0.92, [-0.4, -0.3, 0.14]),
+    place(guitar(), -1.35, 1.2, 0.92, [-0.1, -0.35, -0.5]),
+    place(padel(), 1.25, 1.55, 0.86, [-0.15, -0.3, 0.3]),
+    place(dumbbell(), -1.65, -1.3, 0.95, [0.35, -0.5, 0.3]),
+    place(stopwatch(), 1.75, -1.3, 0.88, [-0.2, -0.3, 0.12]),
+    place(handheld, -0.05, -2.8, 0.92, [-0.4, -0.3, 0.14]),
   ]
 
   return {

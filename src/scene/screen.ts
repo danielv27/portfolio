@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { createFight } from './fight'
 import { createGame } from './game'
 
 const vertexShader = /* glsl */ `
@@ -12,7 +13,7 @@ const vertexShader = /* glsl */ `
   }
 `
 
-/** Ribbons of light behind the logo and portrait, the brick game, or OpenLF2. */
+/** Ribbons of light behind the logo and portrait, the brick game, or the stickmen. */
 const fragmentShader = /* glsl */ `
   uniform sampler2D uPortrait;
   uniform sampler2D uOverlay;
@@ -180,11 +181,9 @@ function overlayTexture() {
   return { texture, draw }
 }
 
-export function createScreen(portraitSrc: string, logoSrc: string, fightSrc: string) {
+export function createScreen(portraitSrc: string, logoSrc: string, still: boolean) {
   const game = createGame()
-  const fight = new THREE.Texture()
-  fight.colorSpace = THREE.SRGBColorSpace
-  fight.anisotropy = 8
+  const fight = createFight(still)
   const overlay = overlayTexture()
   const portrait = new THREE.Texture()
   portrait.colorSpace = THREE.SRGBColorSpace
@@ -205,7 +204,7 @@ export function createScreen(portraitSrc: string, logoSrc: string, fightSrc: str
       uPulse: { value: new THREE.Color() },
       uPulseAge: { value: 1 },
       uFight: { value: 0 },
-      uFightImage: { value: fight },
+      uFightImage: { value: fight.texture },
       ...game.uniforms,
     },
   })
@@ -220,15 +219,11 @@ export function createScreen(portraitSrc: string, logoSrc: string, fightSrc: str
     overlay.draw(logo)
   }).catch(() => { /* The ribbons play without the portrait. */ })
 
-  load(fightSrc).then((image) => {
-    fight.image = image
-    fight.needsUpdate = true
-  }).catch(() => { /* The screen stays dark. */ })
-
   return {
     material,
     game,
-    /** `play` fades from the start screen to the game, `fighting` shows OpenLF2. */
+    fight,
+    /** `play` fades from the start screen to the game, `fighting` shows the stickmen. */
     show(play: number, fighting: boolean) {
       material.uniforms.uPlay.value = play
       material.uniforms.uFight.value = fighting ? 1 : 0

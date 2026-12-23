@@ -1,6 +1,6 @@
 <template>
   <div class="backdrop" :style="{ backgroundColor: ground }" aria-hidden="true">
-    <canvas ref="canvas" :class="{ ready }" @pointermove="onHover" @pointerdown="onPress" @pointerup="onRelease" @pointercancel="onRelease" @pointerleave="pointed = -1" />
+    <canvas ref="canvas" :class="{ ready }" @pointermove="onHover" @pointerdown="onPress" @pointerup="onRelease" @pointercancel="onRelease" @pointerleave="onLeave" />
   </div>
 </template>
 
@@ -8,11 +8,10 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import logo from '@assets/logo.png'
 import portrait from '@assets/profile-cutout.webp'
-import fight from '@assets/openlf2-fight.jpg'
 import rayman from '@/data/rayman.json'
 import { jumps } from '@/jump'
 import { count, functions, pickedIndex } from '@/scene/rayman'
-import { pointed } from '@/scene/play'
+import { hobby } from '@/scene/play'
 import { steps, SWAP } from '@/scene/steps'
 import type { ConsoleScene } from '@/scene/console'
 
@@ -65,7 +64,7 @@ function onHover(event: PointerEvent) {
   const control = scene?.touches(...toNdc(event))
   const clickable = control || scene?.container(...toNdc(event), false)
   canvas.value!.style.cursor = control === 'stick' ? 'grab' : clickable ? 'pointer' : ''
-  if (progress > SWAP) pointed.value = scene?.hobby(...toNdc(event)) ?? -1
+  if (progress > SWAP) hobby.value = scene?.hobby(...toNdc(event)) ?? -1
   const index = scene?.pick(...toNdc(event)) ?? -1
   if (index >= 0) pickedIndex.value = index
 }
@@ -84,6 +83,11 @@ function onRelease(event: PointerEvent) {
   holding = false
   scene?.release()
   if (event.pointerType === 'mouse') onHover(event)
+}
+
+/** A finger always leaves after a tap, so what it picked stays. */
+function onLeave(event: PointerEvent) {
+  if (event.pointerType === 'mouse') hobby.value = -1
 }
 
 /** Keeps the page still while a finger is on a stick or button. */
@@ -124,7 +128,6 @@ onMounted(async () => {
     scene = createConsole(canvas.value!, {
       portrait,
       logo,
-      fight,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       onFill: (share) => { count.value = Math.round(share * rayman.native) },
     })

@@ -3,17 +3,21 @@
     <div class="page">
       <h2 class="text-4xl font-extrabold md:text-6xl">Thesis work</h2>
 
-      <article id="ast-insight" class="bleed mt-14 scroll-mt-28 rounded-[2rem] bg-ink px-6 py-10 text-white md:mt-20 md:p-12">
+      <article id="ast-insight" class="thesis bleed mt-14 scroll-mt-28 rounded-[2rem] bg-ink px-6 py-10 text-white md:mt-20 md:p-12 lg:py-10">
         <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div>
             <h3 class="text-3xl font-extrabold md:text-4xl">AST Insight</h3>
             <p class="mt-3 text-cobalt-pale">Master's thesis, University of Amsterdam, 2024</p>
-            <p class="mt-6 md:text-lg">
+            <p class="mt-6 md:text-lg lg:mt-5 lg:text-base xl:text-lg">
               A buffer overflow happens when a program writes past the end of its memory, and attackers can use that to
               take over a system. AST Insight finds these bugs by reading the code, without running it, and suggests how
               to fix them.
             </p>
-            <TechList class="mt-7" :names="['Python', 'C', 'Flask', 'Vue.js', 'TypeScript']" />
+            <TechList class="mt-7 lg:mt-6" :names="['Python', 'C', 'Flask', 'Vue.js', 'TypeScript']" />
+            <p class="mt-7 flex flex-wrap gap-x-7 gap-y-3 lg:mt-6">
+              <a class="link" href="https://github.com/danielv27/AST-Insight" target="_blank" rel="noopener">See AST Insight</a>
+              <a class="link" href="https://github.com/danielv27/AST-Insight-Frontend" target="_blank" rel="noopener">See its web editor</a>
+            </p>
           </div>
           <figure class="min-w-0">
             <pre class="code bg-[#172b4f]" tabindex="0" aria-label="Example C code"><code><span>void fill() {</span>
@@ -32,43 +36,41 @@
             </figcaption>
           </figure>
         </div>
-        <dl class="mt-12 grid gap-x-12 gap-y-10 md:gap-y-8 border-t border-cobalt pt-10 md:grid-cols-3">
+        <dl class="mt-12 grid gap-x-12 gap-y-10 md:gap-y-8 lg:mt-8 border-t border-cobalt pt-10 md:grid-cols-3 lg:pt-7">
           <div>
             <dt class="text-lg font-bold md:text-xl">852 overflows the others missed</dt>
             <dd class="mt-3 md:mt-2 text-cobalt-pale">
-              Measured against Clang Static Analyzer, Infer and Cppcheck on the Juliet Test Suite, a public set of vulnerable C programs. Each tool caught different bugs, so it works best alongside them.
+              Compared with Clang Static Analyzer, Infer and Cppcheck on the Juliet Test Suite. Each tool caught different bugs.
             </dd>
           </div>
           <div>
             <dt class="text-lg font-bold md:text-xl">Done in under 9 minutes</dt>
             <dd class="mt-3 md:mt-2 text-cobalt-pale">
-              On the same tests, Infer took 67 minutes and Clang about 100. Cppcheck was the fastest, at 4.
+              On the same tests, Cppcheck took 4 minutes, Infer 67 and Clang about 100.
             </dd>
           </div>
           <div>
             <dt class="text-lg font-bold md:text-xl">Fixes you can act on</dt>
             <dd class="mt-3 md:mt-2 text-cobalt-pale">
-              It names the line and the variable, and often gives more than one way to solve the problem. You can use it
-              from the command line, through an API or in a web editor.
+              It names the line and the variable, and often gives more than one way to solve the problem.
             </dd>
           </div>
         </dl>
-        <p class="mt-10 flex flex-wrap gap-x-7 gap-y-3">
-          <a class="link" href="https://github.com/danielv27/AST-Insight" target="_blank" rel="noopener">See AST Insight</a>
-          <a class="link" href="https://github.com/danielv27/AST-Insight-Frontend" target="_blank" rel="noopener">See its web editor</a>
-        </p>
       </article>
 
-      <article id="continuum" class="bleed mt-5 scroll-mt-28 rounded-[2rem] bg-white px-6 py-10 md:mt-6 md:p-12 lg:mt-8">
+      <article id="continuum" class="thesis bleed mt-5 scroll-mt-28 rounded-[2rem] bg-white px-6 py-10 md:mt-6 md:p-12 lg:py-10 lg:mt-8">
         <div class="grid items-center gap-12 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
           <div>
             <h3 class="text-3xl font-extrabold md:text-4xl">Continuum</h3>
             <p class="mt-3">Bachelor's thesis, Vrije Universiteit Amsterdam, 2023</p>
-            <p class="mt-6 md:text-lg">
+            <p class="mt-6 md:text-lg lg:mt-5 lg:text-base xl:text-lg">
               Researchers use Continuum to set up and benchmark cloud and edge clusters. A mistake in its configuration
               file only showed up once a run had started. This small language in TypeScript points out mistakes while you type.
             </p>
-            <TechList class="mt-7" :names="['TypeScript', 'Node.js', 'Python']" />
+            <TechList class="mt-7 lg:mt-6" :names="['TypeScript', 'Node.js', 'Python']" />
+            <p class="mt-7 flex flex-wrap gap-x-7 gap-y-3 lg:mt-6">
+              <a class="link" href="https://github.com/atlarge-research/continuum/pull/16" target="_blank" rel="noopener">See the merged pull request</a>
+            </p>
           </div>
           <figure class="min-w-0">
             <pre class="code bg-ink text-white" tabindex="0" aria-label="Example configuration"><code v-if="typed"><span>new Configuration({</span>
@@ -99,26 +101,22 @@
             </figcaption>
           </figure>
         </div>
-        <dl class="mt-12 grid gap-x-12 gap-y-10 md:gap-y-8 border-t border-cobalt-pale pt-10 md:grid-cols-3">
+        <dl class="mt-12 grid gap-x-12 gap-y-10 md:gap-y-8 lg:mt-8 border-t border-cobalt-pale pt-10 md:grid-cols-3 lg:pt-7">
           <div>
             <dt class="text-lg font-bold md:text-xl">Part of the project</dt>
-            <dd class="mt-3 md:mt-2">The AtLarge research group merged it in August 2023, and it still ships with Continuum.</dd>
+            <dd class="mt-3 md:mt-2">The AtLarge research group merged it in 2023, and it still ships with Continuum.</dd>
           </div>
           <div>
             <dt class="text-lg font-bold md:text-xl">Two languages, one run</dt>
             <dd class="mt-3 md:mt-2">
-              Continuum is written in Python. It runs the TypeScript configuration as a separate process and reads back
-              the checked result.
+              Continuum is written in Python and runs the TypeScript configuration as a separate process.
             </dd>
           </div>
           <div>
             <dt class="text-lg font-bold md:text-xl">Templates to start from</dt>
-            <dd class="mt-3 md:mt-2">With the VS Code snippets, you type one word and get a complete, working configuration.</dd>
+            <dd class="mt-3 md:mt-2">With the VS Code snippets, one word gives you a complete, working configuration.</dd>
           </div>
         </dl>
-        <p class="mt-10">
-          <a class="link" href="https://github.com/atlarge-research/continuum/pull/16" target="_blank" rel="noopener">See the merged pull request</a>
-        </p>
       </article>
     </div>
   </div>
@@ -140,6 +138,31 @@ const typed = ref(false)
 </script>
 
 <style scoped>
+/* The second card slides over the first, like the jobs do, where a whole card fits in the window. */
+@media (min-width: 1280px) and (min-height: 720px), (min-width: 1024px) and (min-height: 850px) {
+  .thesis {
+    position: sticky;
+    top: 5.5rem;
+  }
+
+  .thesis:first-of-type {
+    margin-bottom: 1rem;
+  }
+
+  /* The distance gives time to read the first card before the second one arrives. */
+  .thesis + .thesis {
+    top: 6.5rem;
+    margin-top: 75vh;
+  }
+
+  /* And both stay for a while before the page moves on. */
+  .page::after {
+    content: '';
+    display: block;
+    height: 35vh;
+  }
+}
+
 .code {
   overflow-x: auto;
   border-radius: 1rem;
@@ -147,6 +170,14 @@ const typed = ref(false)
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(0.72rem, 2.9vw, 1rem);
   line-height: 1.9;
+}
+
+@media (min-width: 1024px) {
+  .code {
+    padding: 1.15rem 1.5rem;
+    font-size: 0.9375rem;
+    line-height: 1.7;
+  }
 }
 
 mark {

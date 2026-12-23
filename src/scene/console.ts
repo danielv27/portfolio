@@ -9,6 +9,7 @@ import { createHobbies } from './hobbies'
 import { RAYMAN, steps, type Step } from './steps'
 import { createField, type Field } from './field'
 import { createDrive } from './drive'
+import type { Press } from './fight'
 import { createScreen } from './screen'
 
 const PIANO = '#08080b'
@@ -38,6 +39,54 @@ function pill(width: number, height: number, radius: number) {
   s.lineTo(-w, -h + radius)
   s.absarc(-w + radius, -h + radius, radius, Math.PI, Math.PI * 1.5, false)
   return s
+}
+
+// Proportions follow the first PS Vita: 182 x 83.5 x 18.6 mm with a 5-inch 16:9 screen.
+const W = 6.6
+const H = 3.03
+/** The ends start here and are a little flatter than a circle. */
+const BEND = 1.9
+const FLAT = 2.3
+/** How far the front steps in at the corners, for the triggers at the top and the strap loops at the bottom. */
+const TRIGGER = 0.25
+const LOOP = 0.34
+
+/** Height of the console's edge at a distance from its middle. */
+function edgeAt(x: number, inset: number, step: number) {
+  const h = H / 2 - inset
+  const reach = W / 2 - BEND - inset
+  const oval = x > BEND ? h * Math.pow(Math.max(0, 1 - Math.pow((x - BEND) / reach, FLAT)), 1 / FLAT) : h
+  if (!step) return oval
+  const start = 1.98 - inset
+  const stepped = h - step * THREE.MathUtils.smoothstep(x, start, start + 0.27) - Math.max(0, x - start - 0.2) * 0.12
+  // A soft corner where the step meets the rounded end.
+  const blend = Math.max(0, 0.07 - Math.abs(oval - stepped)) / 0.07
+  return x <= start ? h : Math.min(oval, stepped) - blend * blend * 0.0175
+}
+
+/** Outline of the console, anticlockwise. */
+function contour(inset = 0, top = 0, bottom = 0) {
+  const reach = W / 2 - BEND - inset
+  const xs: number[] = []
+  for (let i = 0; i <= 26; i++) xs.push(BEND + reach * Math.pow(Math.cos((i / 26) * 1.12), 2 / FLAT))
+  const from = xs[xs.length - 1]
+  for (let i = 1; i <= 34; i++) xs.push(from + (1.75 - from) * (i / 34))
+  const quarter = (step: number) => xs.map((x) => new THREE.Vector2(x, edgeAt(x, inset, step)))
+  const upper = quarter(top)
+  const lower = quarter(bottom).slice(1)
+  return [
+    ...upper,
+    ...upper.slice(1).reverse().map(({ x, y }) => new THREE.Vector2(-x, y)),
+    new THREE.Vector2(-W / 2 + inset, 0),
+    ...lower.map(({ x, y }) => new THREE.Vector2(-x, -y)),
+    ...lower.slice().reverse().map(({ x, y }) => new THREE.Vector2(x, -y)),
+  ]
+}
+
+/** The strip between two edges of the console, from one distance to another. */
+function strip(from: number, to: number, outer: (x: number) => number, inner: (x: number) => number) {
+  const xs = Array.from({ length: 25 }, (_, i) => from + ((to - from) * i) / 24)
+  return [...xs.map((x) => new THREE.Vector2(x, inner(x))), ...xs.reverse().map((x) => new THREE.Vector2(x, outer(x)))]
 }
 
 function plate(shape: THREE.Shape, depth: number, bevel = 0.05) {
@@ -180,6 +229,8 @@ interface Control {
   group: THREE.Group
   target: THREE.Mesh
   color: string
+  /** What the button does in the stickmen's fight. */
+  move?: Press
   /** How far a button goes in. */
   travel: number
   held: boolean
@@ -214,7 +265,7 @@ export interface ConsoleScene {
 
 export function createConsole(
   canvas: HTMLCanvasElement,
-  options: { portrait: string; logo: string; fight: string; reducedMotion: boolean; onFill: (share: number) => void },
+  options: { portrait: string; logo: string; reducedMotion: boolean; onFill: (share: number) => void },
 ): ConsoleScene {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.toneMapping = THREE.NeutralToneMapping
@@ -262,26 +313,24 @@ export function createConsole(
   const chrome = material({ color: '#cfd2da', roughness: 0.22, metalness: 1, envMapIntensity: 1.8 })
   const steel = material({ color: '#b9bcc6', roughness: 0.42, metalness: 0.9, envMapIntensity: 1.5 })
   const hole = material({ color: '#4a4a55', roughness: 0.9 })
-  const smoke = material({ color: '#30303a', roughness: 0.08, transparent: true, opacity: 0.62, clearcoat: 1, envMapIntensity: 1.6 })
+  const smoke = material({ color: '#3a3a46', roughness: 0.08, transparent: true, opacity: 0.76, clearcoat: 1, envMapIntensity: 1.6 })
   const decal = (map: THREE.Texture) => {
     const m = new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false })
     return m
   }
   const facing = (geometry: THREE.BufferGeometry) => geometry.rotateX(Math.PI / 2)
 
-  // Proportions follow the first PS Vita: 182 x 83.5 x 18.6 mm with a 5-inch 16:9 screen.
-  const W = 6.6
-  const H = 3.03
-  const R = 1.5
-  const CORNER = W / 2 - R
-
   // Front: glass, screen, metal rim and controls.
-  add(front, plate(pill(W - 0.12, H - 0.12, R - 0.06), 0.06, 0.055), piano, 0, 0, 0.27)
-  const rimShape = pill(W - 0.05, H - 0.05, R - 0.03)
-  rimShape.holes.push(new THREE.Path(pill(W - 0.3, H - 0.3, R - 0.15).getPoints(40).reverse()))
+  add(front, plate(new THREE.Shape(contour(0.06, TRIGGER, LOOP)), 0.06, 0.055), piano, 0, 0, 0.27)
+  const rimShape = new THREE.Shape(contour(0.025, TRIGGER))
+  rimShape.holes.push(new THREE.Path(contour(0.15, TRIGGER, LOOP).reverse()))
+  // The openings for a strap, in the bottom corners.
+  const loop = strip(2.2, 2.86, (x) => edgeAt(x, 0.085, 0), (x) => edgeAt(x, -0.015, LOOP))
+  rimShape.holes.push(new THREE.Path(loop.map(({ x, y }) => new THREE.Vector2(x, -y))))
+  rimShape.holes.push(new THREE.Path(loop.map(({ x, y }) => new THREE.Vector2(-x, -y)).reverse()))
   add(front, plate(rimShape, 0.1, 0.03), chrome, 0, 0, 0.13)
 
-  const screen = createScreen(options.portrait, options.logo, options.fight)
+  const screen = createScreen(options.portrait, options.logo, options.reducedMotion)
   const TOP = 0.357
   const display = add(front, new THREE.PlaneGeometry(4.0, 2.267), screen.material, 0, 0.03, TOP)
   // A clear sheet over the screen catches the room lights like glass.
@@ -319,11 +368,13 @@ export function createConsole(
   const button = facing(new THREE.CylinderGeometry(0.132, 0.14, 0.1, 48))
   const collar = new THREE.TorusGeometry(0.15, 0.012, 10, 48)
   const shapePlane = new THREE.PlaneGeometry(0.2, 0.2)
-  for (const [x, y, shape, color] of [
-    [2.6, 0.77, 'triangle', '#4fd6b0'], [2.87, 0.5, 'circle', '#ff6f66'], [2.6, 0.23, 'cross', '#7fb4ff'], [2.33, 0.5, 'square', '#f29ad0'],
+  for (const [x, y, shape, color, move] of [
+    [2.6, 0.77, 'triangle', '#4fd6b0', 'cast'], [2.87, 0.5, 'circle', '#ff6f66', 'kick'],
+    [2.6, 0.23, 'cross', '#7fb4ff', 'jump'], [2.33, 0.5, 'square', '#f29ad0', 'punch'],
   ] as const) {
     add(front, collar, matte, x, y, TOP)
     const key = control('button', x, y, 0.19, color)
+    controls[controls.length - 1].move = move
     add(key, button, piano, 0, 0, 0.04)
     add(key, shapePlane, decal(shapeTexture(shape, color)), 0, 0, 0.093)
   }
@@ -341,13 +392,12 @@ export function createConsole(
     add(stick, lip, rubber, 0, 0, 0.155)
   }
 
-  const speakerHole = facing(new THREE.CylinderGeometry(0.021, 0.021, 0.008, 14))
-  const speakers = new THREE.InstancedMesh(speakerHole, hole, 28)
+  const speakerHole = facing(new THREE.CylinderGeometry(0.025, 0.025, 0.008, 16))
+  const speakers = new THREE.InstancedMesh(speakerHole, hole, 12)
   const m4 = new THREE.Matrix4()
-  for (let i = 0; i < 28; i++) {
-    const side = i < 14 ? -1 : 1
-    const n = i % 14
-    m4.makeTranslation(side * (2.2 + (n % 7) * 0.065), -1.1 - Math.floor(n / 7) * 0.07, TOP)
+  for (let i = 0; i < 12; i++) {
+    const side = i < 6 ? -1 : 1
+    m4.makeTranslation(side * (2.92 + (i % 3) * 0.085), -0.32 - Math.floor((i % 6) / 3) * 0.085, TOP)
     speakers.setMatrixAt(i, m4)
   }
   front.add(speakers)
@@ -383,14 +433,11 @@ export function createConsole(
   add(front, facing(new THREE.CylinderGeometry(0.06, 0.06, 0.01, 32)), matte, 2.2, 1.1, TOP)
   add(front, facing(new THREE.CylinderGeometry(0.026, 0.026, 0.014, 24)), hole, 2.2, 1.1, TOP)
 
-  // Clear shoulder buttons wrap the top corners.
+  // Clear triggers fill the steps at the top.
+  const trigger = strip(2.04, 2.95, (x) => edgeAt(x, 0.02, 0), (x) => edgeAt(x, 0.13, TRIGGER))
   for (const side of [-1, 1]) {
-    const from = side > 0 ? 0.62 : Math.PI / 2
-    const to = side > 0 ? Math.PI / 2 : Math.PI - 0.62
-    const wrap = new THREE.Shape()
-    wrap.absarc(0, 0, R + 0.045, from, to, false)
-    wrap.absarc(0, 0, R - 0.13, to, from, true)
-    add(front, plate(wrap, 0.2, 0.025), smoke, side * CORNER, 0, 0.08)
+    const shape = trigger.map(({ x, y }) => new THREE.Vector2(side * x, y))
+    add(front, plate(new THREE.Shape(side > 0 ? shape : shape.reverse()), 0.24, 0.03), smoke, 0, 0, 0.09)
   }
   // Power and volume keys on the top edge.
   for (const x of [-1.35, 0.95, 1.25]) add(front, new RoundedBoxGeometry(0.24, 0.06, 0.09, 3, 0.02), steel, x, H / 2 - 0.02, 0.12)
@@ -459,8 +506,8 @@ export function createConsole(
   power.add(port.root)
 
   // Back shell, seen from the inside: tray, ribs and screw posts.
-  add(back, plate(pill(W - 0.04, H - 0.04, R - 0.02), 0.08, 0.08), matte, 0, 0, -0.32)
-  add(back, plate(pill(W - 0.4, H - 0.4, R - 0.2), 0.02, 0.01), rubber, 0, 0, -0.232)
+  add(back, plate(new THREE.Shape(contour(0.02)), 0.08, 0.08), matte, 0, 0, -0.32)
+  add(back, plate(new THREE.Shape(contour(0.2)), 0.02, 0.01), rubber, 0, 0, -0.232)
   for (const x of [-1.6, -0.8, 0, 0.8, 1.6]) add(back, new THREE.BoxGeometry(0.035, 2.3, 0.03), matte, x, 0, -0.215)
   for (const y of [-0.6, 0.6]) add(back, new THREE.BoxGeometry(4.6, 0.035, 0.03), matte, 0, y, -0.215)
   const post = facing(new THREE.CylinderGeometry(0.07, 0.08, 0.06, 28))
@@ -502,7 +549,7 @@ export function createConsole(
   const handheld = new THREE.Group()
   const copy = new THREE.Group()
   copy.add(front.clone(), back.clone())
-  add(copy, plate(pill(W - 0.3, H - 0.3, R - 0.15), 0.36, 0.02), matte, 0, 0, -0.2)
+  add(copy, plate(new THREE.Shape(contour(0.15)), 0.36, 0.02), matte, 0, 0, -0.2)
   const drive = createDrive()
   copy.traverse((part) => {
     if (part instanceof THREE.Mesh && part.material === screen.material) part.material = drive.material
@@ -514,7 +561,7 @@ export function createConsole(
   scene.add(hobbies.root)
 
   renderer.localClippingEnabled = true
-  const blueprint = createBlueprint(root, front, back, { width: W, height: H, top: TOP, drawing, pill })
+  const blueprint = createBlueprint(root, front, back, { width: W, height: H, top: TOP, drawing, pill, contour, steps: [TRIGGER, LOOP] })
   // How far the acts of the first page have come, from 0 to 1.
   let drawn = 0
   let opened = 0
@@ -678,6 +725,9 @@ export function createConsole(
     return controls.find((c) => c.target === hit?.object)
   }
 
+  /** OpenLF2 has the screen from halfway the way in until the console has left. */
+  const fighting = () => root.visible && shown > RAYMAN + 0.3
+
   function moveControls(dt: number) {
     sway.set(0, 0)
     for (const { kind, group, travel, held: down, goal, at } of controls) {
@@ -694,6 +744,7 @@ export function createConsole(
       sway.add(at)
     }
     screen.steer(sway.x, sway.y, dt)
+    if (fighting()) screen.fight.steer(sway.x)
   }
 
   function tick(now: number) {
@@ -725,6 +776,7 @@ export function createConsole(
     portOpen = infrastructure > (portOpen ? 0.3 : 0.9)
     port.update(dt, clamp01((board.position.z - power.position.z) / 1.15), portOpen, options.reducedMotion)
     hobbies.update(now, dt, options.reducedMotion)
+    if (fighting()) screen.fight.update(dt)
     if (playing) screen.game.update(dt, !options.reducedMotion)
     const goal = dive > 0.6 ? 1 : 0
     fill = options.reducedMotion ? goal : THREE.MathUtils.damp(fill, goal, goal ? 1.7 : 5, dt)
@@ -788,6 +840,7 @@ export function createConsole(
       held.held = true
       push(held, x, y)
       if (held.kind !== 'stick') screen.pulse(held.color)
+      if (held.move && fighting()) screen.fight.press(held.move)
       return true
     },
     drag(x, y) {
