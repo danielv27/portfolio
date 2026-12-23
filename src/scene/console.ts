@@ -333,8 +333,6 @@ export function createConsole(
   const screen = createScreen(options.portrait, options.logo, options.reducedMotion)
   const TOP = 0.357
   const display = add(front, new THREE.PlaneGeometry(4.0, 2.267), screen.material, 0, 0.03, TOP)
-  screen.figure.position.set(2, 0.03 - 2.267 / 2, TOP + 0.012)
-  front.add(screen.figure)
   // A clear sheet over the screen catches the room lights like glass.
   const glass = material({
     color: '#ffffff', transparent: true, opacity: 0.07, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 2.4,
@@ -637,7 +635,7 @@ export function createConsole(
     const fit = wide ? Math.min(1, (viewWidth * 0.54) / 7) : Math.min(1, (viewWidth * 0.94) / 7)
     const filled = wide ? Math.max(viewWidth / 4, viewHeight / 2.267) * 1.02 : (viewWidth / 4) * 0.98
     // On the first page the console is larger.
-    const large = wide ? 1.05 : THREE.MathUtils.clamp(1.06 - (width / height - 0.46), 1, 1.06)
+    const large = wide ? 1.09 : THREE.MathUtils.clamp(1.06 - (width / height - 0.46), 1, 1.06)
     const hero = i === 0 ? 1 - t : 0
     const scaleOf = (step: Step) => (step.zoom ? filled : step.scale * fit * (step === steps[0] ? large : 1))
     const scale = Math.exp(mix(Math.log(scaleOf(a)), Math.log(scaleOf(b)), t)) 
@@ -690,9 +688,6 @@ export function createConsole(
       : { left: 0.08, right: 1.68, bottom: 0.1, top: 0.88 })
     screen.show(clamp01((zoom - 0.1) / 0.8), shown > RAYMAN)
     playing = zoom > 0.9
-    // Daniel comes out of the screen as the page starts to scroll, and is gone before the view goes in.
-    const out = i === 0 && !options.reducedMotion ? smooth(clamp01((raw - 0.02) / (wide ? 0.3 : 0.17))) * (1 - smooth(drawn)) * (1 - smooth(opened)) * lit : 0
-    screen.emerge(out, smooth(clamp01((raw - 0.4) / 0.17)), wide ? 0.42 : 0.3)
     // Facing the camera, the glass would mirror the brightest lamp in the room.
     scene.environmentIntensity = mix(final ? 0.6 - moved * 0.1 : 0.6, 0.07, clamp01(zoom * 2.5))
     screen.update(options.reducedMotion ? 4 : now / 1000, 1)
