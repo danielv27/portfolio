@@ -19,7 +19,7 @@ export const RAYMAN = 5
 export const SWAP = 6.3
 
 export const steps: Step[] = [
-  { ground: '#bfe3ff', front: 0, board: 0, power: 0, back: 0, focus: [0, 0, 0], rotation: [-0.34, -0.46, 0.12], scale: 1 },
+  { ground: '#bfe3ff', front: 0, board: 0, power: 0, back: 0, focus: [0, 0, 0], rotation: [-0.2, -0.3, 0.06], scale: 1 },
   { ground: '#0c1a33', front: 0, board: 0, power: 0, back: 0, focus: [0, 0.03, 0.357], rotation: [0, 0, 0], scale: 3, zoom: true },
   { ground: '#f7f5ef', front: 4.3, board: 0, power: -2.3, back: -3.6, focus: [0, 0, 0.2], rotation: [-0.86, 0, 0.42], scale: 1.08 },
   { ground: '#d6dfeb', front: 10.5, board: 4.9, power: 0, back: -1.7, focus: [0, 0, 0], rotation: [-0.86, 0, 0.6], scale: 1.16 },

@@ -13,29 +13,12 @@ const vertexShader = /* glsl */ `
   }
 `
 
-/** Ribbons of light behind the logo and portrait, the brick game, or the stickmen. */
-const fragmentShader = /* glsl */ `
+/** What the screen and the figure that comes out of it share. */
+const PORTRAIT = /* glsl */ `
   uniform sampler2D uPortrait;
-  uniform sampler2D uOverlay;
   uniform float uTime;
   uniform float uLoaded;
-  uniform float uOpacity;
-  uniform float uPlay;
-  uniform float uOn;
   uniform vec2 uSway;
-  uniform vec3 uPulse;
-  uniform float uPulseAge;
-  uniform float uFight;
-  uniform sampler2D uFightImage;
-  uniform sampler2D uBricks;
-  uniform vec3 uGrid;
-  uniform vec2 uSize;
-  uniform vec2 uBall;
-  uniform vec3 uPaddle;
-  uniform vec2 uTrail[8];
-  varying vec2 vUv;
-
-  #include <clipping_planes_pars_fragment>
 
   const float ASPECT = 1.7647;
   const float SCALE = 1.0;
@@ -57,6 +40,65 @@ const fragmentShader = /* glsl */ `
     return smoothstep(0.45, 1.0, texture2D(uPortrait, clamp(at, 0.0, 1.0)).a) * inside;
   }
 
+  vec3 portrait(vec2 at) {
+    vec3 person = texture2D(uPortrait, clamp(at, 0.0, 1.0)).rgb;
+    float grey = dot(person, vec3(0.3, 0.6, 0.1));
+    person = person * vec3(1.0, 0.98, 1.05) + vec3(0.01, 0.035, 0.1) * (1.0 - smoothstep(0.0, 0.3, grey));
+    // Light from behind wraps around the edges and fades inwards: blue left, amber right.
+    float left = 0.0;
+    float right = 0.0;
+    for (int i = 1; i <= 6; i++) {
+      float reach = float(i) * 0.011;
+      left += 1.0 - cutout(at - vec2(reach, -reach * 0.4));
+      right += 1.0 - cutout(at + vec2(reach, reach * 0.4));
+    }
+    left = pow(left / 6.0, 1.6);
+    right = pow(right / 6.0, 1.6);
+    float catches = 0.12 + grey * 1.3;
+    person += (vec3(0.15, 0.4, 1.0) * left + vec3(1.0, 0.48, 0.18) * right * 0.8) * catches;
+    return person;
+  }
+`
+
+/** Daniel on his own, for when he comes out of the screen. */
+const figureShader = /* glsl */ `
+  uniform float uOut;
+  uniform float uSink;
+  varying vec2 vUv;
+${PORTRAIT}
+  void main() {
+    // Going down, he disappears behind the lower edge of the screen.
+    vec2 at = vec2(vUv.x, vUv.y + uSink);
+    vec3 color = portrait(at);
+    vec2 p = vec2(vUv.x * SCALE + ASPECT - SCALE, vUv.y * SCALE);
+    color += vec3(1.0, 0.42, 0.08) * ribbon(p, -0.36, 0.36, 0.1) * 0.3 * (1.0 - uOut);
+    gl_FragColor = vec4(color, cutout(at) * uLoaded);
+    #include <colorspace_fragment>
+  }
+`
+
+/** Ribbons of light behind the logo and portrait, the brick game, or the stickmen. */
+const fragmentShader = /* glsl */ `
+  uniform sampler2D uOverlay;
+  uniform float uOpacity;
+  uniform float uPlay;
+  uniform float uOn;
+  uniform float uOut;
+  uniform vec3 uPulse;
+  uniform float uPulseAge;
+  uniform float uFight;
+  uniform sampler2D uFightImage;
+  uniform sampler2D uBricks;
+  uniform vec3 uGrid;
+  uniform vec2 uSize;
+  uniform vec2 uBall;
+  uniform vec3 uPaddle;
+  uniform vec2 uTrail[8];
+  varying vec2 vUv;
+
+  #include <clipping_planes_pars_fragment>
+
+${PORTRAIT}
   float box(vec2 p, vec2 size, float radius) {
     vec2 q = abs(p) - size + radius;
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
@@ -114,22 +156,8 @@ const fragmentShader = /* glsl */ `
 
     // Daniel stands in front of the ribbons and catches their light.
     vec2 at = vec2(p.x - (ASPECT - SCALE), p.y) / SCALE;
-    float body = cutout(at) * uLoaded * start;
-    vec3 person = texture2D(uPortrait, clamp(at, 0.0, 1.0)).rgb;
-    float grey = dot(person, vec3(0.3, 0.6, 0.1));
-    person = person * vec3(1.0, 0.98, 1.05) + vec3(0.01, 0.035, 0.1) * (1.0 - smoothstep(0.0, 0.3, grey));
-    // Light from behind wraps around the edges and fades inwards: blue left, amber right.
-    float left = 0.0;
-    float right = 0.0;
-    for (int i = 1; i <= 6; i++) {
-      float reach = float(i) * 0.011;
-      left += 1.0 - cutout(at - vec2(reach, -reach * 0.4));
-      right += 1.0 - cutout(at + vec2(reach, reach * 0.4));
-    }
-    left = pow(left / 6.0, 1.6);
-    right = pow(right / 6.0, 1.6);
-    float catches = 0.12 + grey * 1.3;
-    person += (vec3(0.15, 0.4, 1.0) * left + vec3(1.0, 0.48, 0.18) * right * 0.8) * catches;
+    float body = cutout(at) * uLoaded * start * step(uOut, 0.0);
+    vec3 person = portrait(at);
     vec3 behind = color + vec3(0.04, 0.26, 0.85) * exp(-length((at - vec2(0.48, 0.55)) * vec2(1.0, 0.8)) * 4.0) * 0.45 * start;
     color = mix(behind, person, body);
     // One ribbon passes in front, low over the jacket.
@@ -181,6 +209,9 @@ function overlayTexture() {
   return { texture, draw }
 }
 
+/** Height of the screen in the console's own units. */
+const HEIGHT = 2.267
+
 export function createScreen(portraitSrc: string, logoSrc: string, still: boolean) {
   const game = createGame()
   const fight = createFight(still)
@@ -194,6 +225,7 @@ export function createScreen(portraitSrc: string, logoSrc: string, still: boolea
     clipping: true,
     uniforms: {
       uOn: { value: 1 },
+      uOut: { value: 0 },
       uPortrait: { value: portrait },
       uOverlay: { value: overlay.texture },
       uTime: { value: 0 },
@@ -210,6 +242,21 @@ export function createScreen(portraitSrc: string, logoSrc: string, still: boolea
   })
   overlay.draw()
 
+  // Turns and grows from the lower right corner of the screen, where the photo is cut off.
+  const { uPortrait, uTime, uLoaded, uSway, uOut } = material.uniforms
+  const figure = new THREE.Mesh(
+    new THREE.PlaneGeometry(HEIGHT, HEIGHT).translate(-HEIGHT / 2, HEIGHT / 2, 0),
+    new THREE.ShaderMaterial({
+      vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: figureShader,
+      transparent: true,
+      depthWrite: false,
+      uniforms: { uPortrait, uTime, uLoaded, uSway, uOut, uSink: { value: 0 } },
+    }),
+  )
+  figure.renderOrder = 1
+  figure.visible = false
+
   const load = (src: string) => new THREE.ImageLoader().loadAsync(src)
   Promise.all([load(portraitSrc), load(logoSrc), document.fonts.ready]).then(([image, logo]) => {
     portrait.image = image
@@ -221,12 +268,21 @@ export function createScreen(portraitSrc: string, logoSrc: string, still: boolea
 
   return {
     material,
+    figure,
     game,
     fight,
     /** `play` fades from the start screen to the game, `fighting` shows the stickmen. */
     show(play: number, fighting: boolean) {
       material.uniforms.uPlay.value = play
       material.uniforms.uFight.value = fighting ? 1 : 0
+    },
+    /** Brings Daniel out of the screen: 0 is inside, 1 is all the way out. `sink` takes him down again. */
+    emerge(out: number, sink: number, growth: number) {
+      uOut.value = out
+      figure.visible = out > 0 && sink < 1
+      figure.material.uniforms.uSink.value = sink
+      figure.scale.setScalar(1 + out * growth)
+      figure.rotation.x = out * 0.38
     },
     /** The sticks and the cross bend the ribbons. */
     steer(x: number, y: number, dt: number) {
@@ -247,6 +303,8 @@ export function createScreen(portraitSrc: string, logoSrc: string, still: boolea
     },
     dispose() {
       portrait.dispose()
+      figure.geometry.dispose()
+      figure.material.dispose()
       fight.dispose()
       game.dispose()
       overlay.texture.dispose()
