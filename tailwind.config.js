@@ -1,5 +1,3 @@
-import daisyui from 'daisyui'
-
 /** @type {import('tailwindcss').Config} */
 export default {
     content: [
@@ -8,39 +6,27 @@ export default {
     ],
     theme: {
         screens: {
-            sm: '480px',
             md: '768px',
-            lg: '976px',
-            xl: '1440px',
+            lg: '1024px',
+            // The 3D stage switches from stacked to side by side on shape, not width.
+            wide: {raw: '(min-aspect-ratio: 21/20)'},
         },
         colors: {
-            'lighter-dark-blue': '#3a3f51',
-            'dark-blue': '#1F2833',
-            'gray': '#C5C6C7',
-            'light-blue': '#66FCF1',
-            'white': '#FFFFFF',
-            'black': '#000000',
-            'green': '#45A29E',
-            'gradient-green-dark': '#009245',
-            'gradient-green-light': '#FCEE21',
-            'gradiet-blue-dark': '#2E3192',
-            'gradient-blue-light': '#1BFFFF',
-
-
+            transparent: 'transparent',
+            current: 'currentColor',
+            white: '#ffffff',
+            ink: '#0c1a33',
+            cobalt: {DEFAULT: '#1746c7', bright: '#2f6bf2', pale: '#cddcff'},
+            paper: '#f7f5ef',
+            blue: {DEFAULT: '#0f7be0', pale: '#bfe3ff'},
+            coral: '#ff7d70',
+            mist: '#d6dfeb',
         },
         fontFamily: {
-            varela: ['Varela'],
-            mono: ['Source Code Pro', 'monospace'],
+            display: ['"Unbounded Variable"', 'sans-serif'],
+            body: ['"Onest Variable"', 'sans-serif'],
+            code: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
         },
-        extend: {
-            spacing: {
-                '128': '32rem',
-                '144': '36rem',
-            },
-            borderRadius: {
-                '4xl': '2rem',
-            }
-        }
     },
-    plugins: [daisyui],
+    plugins: [],
 }

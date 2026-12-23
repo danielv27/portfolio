@@ -1,0 +1,177 @@
+/* Scroll steps that sit over the 3D backdrop. */
+.stage-content {
+  position: relative;
+  pointer-events: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  height: 190vh;
+}
+
+.step-hero {
+  height: 100vh;
+  height: 100svh;
+}
+
+.step-opener {
+  height: 130vh;
+  align-items: flex-start;
+}
+
+.step-hold {
+  height: 230vh;
+  align-items: flex-start;
+}
+
+.step-hero + .step-hold,
+.step-hold + .step-hold {
+  margin-top: 40vh;
+}
+
+.step-inner {
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  padding: 5rem 1.5rem 2rem;
+}
+
+.step-hold .step-inner {
+  position: sticky;
+  top: 0;
+}
+
+.step-text {
+  max-width: 36rem;
+  pointer-events: auto;
+}
+
+.step h1 {
+  font-size: clamp(3rem, 14vw, 6rem);
+  font-weight: 800;
+  line-height: 0.95;
+}
+
+.step h2 {
+  font-size: clamp(1.75rem, 7.5vw, 3.25rem);
+  font-weight: 800;
+}
+
+.step h3 {
+  font-weight: 800;
+}
+
+.step-rayman h3 {
+  font-size: clamp(1.5rem, 5.8vw, 2.6rem);
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .step-hold .step-text > * + * {
+    margin-top: 0.8rem;
+  }
+
+  .step-rayman .step-inner {
+    padding-bottom: 1.25rem;
+  }
+
+  .step-rayman .step-text > * {
+    margin-top: 0.75rem;
+  }
+
+  .step-rayman p {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  .step-rayman p.font-display {
+    font-size: 1.25rem;
+  }
+
+  .step-rayman p.text-sm {
+    font-size: 0.8125rem;
+  }
+}
+
+.readout {
+  min-height: 3.4rem;
+  font-size: 0.9375rem;
+}
+
+@media (max-aspect-ratio: 21/20) and (max-height: 740px) {
+  .step-rayman h3 {
+    font-size: 1.3rem;
+  }
+
+  .step-rayman .readout.empty {
+    display: none;
+  }
+
+  .step-hold .step-inner {
+    padding-bottom: 1.25rem;
+  }
+
+  .step-hold h2 {
+    font-size: 1.6rem;
+  }
+
+  .step-hold .step-text > * + * {
+    margin-top: 0.6rem;
+  }
+
+  .step-hold p {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+}
+
+@media (max-aspect-ratio: 21/20) and (max-width: 500px) {
+  .step-hold p {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+
+  .step-demo {
+    flex-wrap: nowrap;
+    column-gap: 0.75rem;
+  }
+
+  .step-demo .btn {
+    flex-shrink: 0;
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (min-aspect-ratio: 21/20) {
+  .step-inner {
+    align-items: center;
+    padding: 5rem 3rem 3rem;
+  }
+
+  .step-text {
+    width: 40vw;
+  }
+
+  .step h1 {
+    font-size: clamp(3rem, 6.6vw, 6rem);
+  }
+
+  .step h2 {
+    font-size: clamp(1.75rem, 3.5vw, 3.25rem);
+  }
+
+  .step-rayman h3 {
+    font-size: clamp(1.5rem, 2.9vw, 2.6rem);
+  }
+}
+
+/* Hides the page while a link jumps to a far section. The menu stays on top. */
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: #2f6bf2;
+}

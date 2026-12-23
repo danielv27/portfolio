@@ -7,9 +7,9 @@ Personal portfolio website showcasing my experience, open source contributions, 
 ## Tech Stack
 
 - **Vue 3** with Composition API and TypeScript
-- **Vite** for fast development and builds
-- **TailwindCSS** + **DaisyUI** for styling
-- **@vueuse/motion** for scroll-based animations
+- **Three.js** for the 3D console, loaded separately from the page
+- **Vite** for development and builds
+- **TailwindCSS** for styling
 - Deployed via **GitHub Pages**
 
 ## Getting Started
@@ -32,15 +32,16 @@ npm run deploy
 
 ```
 src/
-├── components/
-│   ├── sections/       # Page sections (Intro, About, Experience, etc.)
-│   ├── experience/     # Experience timeline
-│   ├── expertise/      # Expertise cards carousel
-│   ├── animation/      # Animated text and hover effects
-│   ├── nav/            # Navigation bar and social links
-│   └── base/           # Reusable UI components
-├── assets/             # Images, icons, and SVGs
-└── utils/              # Utility functions
+├── components/   # Page sections and navigation
+├── scene/        # The 3D console, its scroll steps and the function field
+├── data/         # Rayman 3 port progress (generated)
+└── assets/
+```
+
+## Updating the Rayman 3 progress
+
+```bash
+python3 scripts/rayman-functions.py ../rayman3-vita/docs/PROGRESS.md
 ```
 
 ## License
