@@ -23,7 +23,7 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-import { hobby, pointed, scrolled } from '@/scene/play'
+import { hobby, leaving, pointed, scrolled } from '@/scene/play'
 
 // In the order of the objects in the 3D view.
 const hobbies = ['Gym', 'Running', 'Padel', 'Guitar', 'Gaming']
@@ -34,7 +34,9 @@ const section = ref<HTMLElement>()
 const room = () => section.value!.offsetHeight - window.innerHeight
 
 function onScroll() {
-  const part = -section.value!.getBoundingClientRect().top / room()
+  const past = -section.value!.getBoundingClientRect().top
+  const part = past / room()
+  leaving.value = Math.max(0, past - room()) / window.innerHeight
   // Nothing is picked until the step is in place, so the first one comes forward in view too.
   scrolled.value = part < -0.01 ? -1 : Math.min(hobbies.length - 1, Math.max(0, Math.floor(part * hobbies.length)))
 }

@@ -25,6 +25,11 @@
   align-items: flex-start;
 }
 
+/* Five hobbies share this one, so each stays for a good while. */
+.step-hobbies {
+  height: 430vh;
+}
+
 .step-hero + .step-hold,
 .step-hold + .step-hold {
   margin-top: 40vh;
@@ -101,6 +106,18 @@
 }
 
 @media (max-aspect-ratio: 21/20) and (max-height: 740px) {
+  .step-hero h1 {
+    font-size: 2.75rem;
+  }
+
+  .step-hero .claim {
+    font-size: 1.3rem;
+  }
+
+  .step-hero p + div {
+    margin-top: 1.25rem;
+  }
+
   .step-rayman h3 {
     font-size: 1.3rem;
   }
@@ -153,6 +170,10 @@
 
   .step-text {
     width: 40vw;
+  }
+
+  .step-hero .step-text {
+    width: 37vw;
   }
 
   .step h1 {

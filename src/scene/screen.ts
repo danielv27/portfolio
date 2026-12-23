@@ -2,10 +2,13 @@ import * as THREE from 'three'
 import { createGame } from './game'
 
 const vertexShader = /* glsl */ `
+  #include <clipping_planes_pars_vertex>
   varying vec2 vUv;
   void main() {
     vUv = uv;
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    #include <clipping_planes_vertex>
   }
 `
 
@@ -17,6 +20,7 @@ const fragmentShader = /* glsl */ `
   uniform float uLoaded;
   uniform float uOpacity;
   uniform float uPlay;
+  uniform float uOn;
   uniform vec2 uSway;
   uniform vec3 uPulse;
   uniform float uPulseAge;
@@ -29,6 +33,8 @@ const fragmentShader = /* glsl */ `
   uniform vec3 uPaddle;
   uniform vec2 uTrail[8];
   varying vec2 vUv;
+
+  #include <clipping_planes_pars_fragment>
 
   const float ASPECT = 1.7647;
   const float SCALE = 1.0;
@@ -86,6 +92,7 @@ const fragmentShader = /* glsl */ `
   }
 
   void main() {
+    #include <clipping_planes_fragment>
     if (uFight > 0.5) {
       gl_FragColor = vec4(texture2D(uFightImage, vUv).rgb, uOpacity);
       #include <colorspace_fragment>
@@ -130,6 +137,13 @@ const fragmentShader = /* glsl */ `
     vec4 overlay = texture2D(uOverlay, vUv);
     color = mix(color, overlay.rgb, overlay.a * start);
     if (playing > 0.0) color = mix(color, game(color * 0.2, p), playing);
+    if (uOn < 1.0) {
+      // Switching on: a bright line opens up into the picture.
+      float open = smoothstep(0.25, 1.0, uOn);
+      float edge = abs(vUv.y - 0.5) - open * 0.52;
+      float line = exp(-abs(edge) * 60.0) * step(abs(vUv.x - 0.5), smoothstep(0.0, 0.3, uOn) * 0.5) * (1.0 - open);
+      color = mix(vec3(0.004, 0.006, 0.012), color, step(edge, 0.0) * step(0.001, open)) + vec3(0.6, 0.8, 1.0) * line * step(0.001, uOn);
+    }
     gl_FragColor = vec4(color, uOpacity);
     #include <colorspace_fragment>
   }
@@ -178,7 +192,9 @@ export function createScreen(portraitSrc: string, logoSrc: string, fightSrc: str
   const material = new THREE.ShaderMaterial({
     vertexShader,
     fragmentShader,
+    clipping: true,
     uniforms: {
+      uOn: { value: 1 },
       uPortrait: { value: portrait },
       uOverlay: { value: overlay.texture },
       uTime: { value: 0 },
@@ -225,6 +241,10 @@ export function createScreen(portraitSrc: string, logoSrc: string, fightSrc: str
     pulse(color: string) {
       material.uniforms.uPulse.value.set(color)
       material.uniforms.uPulseAge.value = 0
+    },
+    /** 0 is off, 1 is on. */
+    power(value: number) {
+      material.uniforms.uOn.value = value
     },
     update(time: number, opacity: number) {
       material.uniforms.uTime.value = time

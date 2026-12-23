@@ -9,7 +9,7 @@
           <div class="step-text">
             <h2>Open source for the PS Vita</h2>
             <p class="mt-5 text-lg md:text-xl md:leading-relaxed">
-              Two old games, brought to a handheld in the open. Anyone can read the code, or help.
+              Two old games I'm bringing to the PS Vita. The code for both is public.
             </p>
           </div>
         </div>

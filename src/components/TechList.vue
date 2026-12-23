@@ -43,20 +43,42 @@ defineProps<{ names: Tech[] }>()
   height: 1.35rem;
 }
 
-@media (max-aspect-ratio: 21/20) and (max-width: 500px) {
-  .step-hold .tech {
-    gap: 0.4rem 0.9rem;
-    font-size: 0.9375rem;
+/* Beside or under the 3D stage the list always stays on one row. */
+.step .tech {
+  flex-wrap: nowrap;
+  gap: 1rem;
+  font-size: clamp(0.8rem, 1.05vw, 1rem);
+  white-space: nowrap;
+}
+
+.step .tech li {
+  gap: 0.5rem;
+}
+
+.step .tile {
+  width: clamp(1.5rem, 2.2vw, 2.25rem);
+  height: clamp(1.5rem, 2.2vw, 2.25rem);
+}
+
+.step .tile svg {
+  width: 60%;
+  height: 60%;
+}
+
+@media (max-aspect-ratio: 21/20) {
+  .step .tech {
+    gap: 1.25rem;
+    font-size: 0.8125rem;
   }
 
-  .step-hold .tile {
-    width: 1.75rem;
-    height: 1.75rem;
+  .step .tech li {
+    flex-direction: column;
+    gap: 0.3rem;
   }
 
-  .step-hold .tile svg {
-    width: 1.1rem;
-    height: 1.1rem;
+  .step .tile {
+    width: 2rem;
+    height: 2rem;
   }
 }
 </style>

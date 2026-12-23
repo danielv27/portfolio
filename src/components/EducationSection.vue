@@ -34,7 +34,7 @@ const degrees = [
     title: 'Software Engineering',
     place: 'University of Amsterdam',
     period: 'September 2023 to August 2024',
-    text: 'Theory next to practice: the whole degree was combined with a job as a software engineer at DongIT. The thesis is a tool that finds security holes in C code and suggests fixes.',
+    text: 'Combined with my job as a software engineer at DongIT. The thesis is a tool that finds security holes in C code and suggests fixes.',
     class: 'bg-ink text-white',
   },
   {
@@ -51,11 +51,11 @@ const degrees = [
 const roles = [
   {
     title: 'Teaching assistant, Vrije Universiteit',
-    text: 'Explaining hard things simply, to small groups of Computer Science and AI students across many courses. September 2021 to January 2022.',
+    text: 'Taught small groups of Computer Science and AI students in many courses. September 2021 to January 2022.',
   },
   {
     title: 'Social coordinator, Vrije Universiteit',
-    text: 'Planning and running activities that kept students connected outside the classroom. October 2020 to January 2022.',
+    text: 'Planned and ran social activities for students. October 2020 to January 2022.',
   },
 ]
 </script>

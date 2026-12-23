@@ -4,7 +4,7 @@
       <div class="step-text">
         <h3>Rayman 3 PS Vita port</h3>
         <p class="mt-5 md:text-lg">
-          An experiment in how far AI can go with clear direction. Claude, an AI model, writes most of the code; the goals, decisions
+          An experiment in porting a game with AI. Claude, an AI model, writes most of the code; the goals, decisions
           and testing are mine. Each cell is a function in the GameCube game. It lights up once the new C version gives the
           same results as the original in tests.
         </p>

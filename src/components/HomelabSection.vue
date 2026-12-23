@@ -4,8 +4,8 @@
       <div>
         <h2 class="text-4xl font-extrabold md:text-6xl">My homelab</h2>
         <p class="mt-6 max-w-[48ch] text-lg md:text-xl md:leading-relaxed">
-          You learn the most about software by keeping it running. More than 30 containers on a server at home are good practice
-          for what comes after a release: updates, monitoring and the odd outage.
+          A server at home with more than 30 containers for my smart home, my network and the apps I build. I set it up and look after it
+          myself, including the updates and monitoring.
         </p>
         <TechList class="mt-7" :names="['Proxmox', 'Linux', 'Docker', 'Tailscale']" />
 

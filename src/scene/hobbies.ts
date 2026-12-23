@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Drive } from './drive'
 import { createGuitar } from './guitar'
 import { hobby } from './play'
 
@@ -17,7 +18,7 @@ function picture(size: number, draw: (g: CanvasRenderingContext2D) => void) {
 }
 
 /** One small object for each hobby, all of about the same size. */
-export function createHobbies(material: MaterialFactory, handheld: THREE.Group) {
+export function createHobbies(material: MaterialFactory, handheld: THREE.Group, drive: Drive) {
   const ink = material({ color: '#0c1a33', roughness: 0.4, clearcoat: 0.6 })
   const coral = material({ color: '#ff7d70', roughness: 0.4, clearcoat: 0.6 })
   const blue = material({ color: '#2f6bf2', roughness: 0.38, clearcoat: 0.8 })
@@ -165,6 +166,7 @@ export function createHobbies(material: MaterialFactory, handheld: THREE.Group) 
         item.holder.rotation.set(drift * 0.04, Math.cos(now / 1900 + i) * (still ? 0 : 0.08) - item.lift * 0.35, 0)
         item.holder.scale.setScalar(item.scale * (1 + item.lift * 0.16))
       })
+      if (!still) drive.update(dt, items[4].lift)
       hand.rotation.z = still ? -0.9 : -now / 1600
     },
   }
