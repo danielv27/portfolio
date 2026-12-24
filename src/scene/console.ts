@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { loading } from '../loader'
 import { act, introduce, leaving } from './play'
 import { createBlueprint } from './blueprint'
 import { createPort } from './port'
@@ -17,6 +18,7 @@ const GRAPHITE = '#24242b'
 const BOARD = '#0b57b8'
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+const MOVES = ['punch', 'kick', 'cast', 'jump'] as const
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 /** Rest on each step for a while, then move to the next one. */
 const smooth = (t: number) => THREE.MathUtils.smoothstep(t, 0, 1)
@@ -242,6 +244,8 @@ export interface ConsoleScene {
   setProgress(value: number): void
   setPointer(x: number, y: number): void
   setActive(value: boolean): void
+  /** When the pictures for the screen are there. */
+  loaded: Promise<unknown>
   /** Take the pose for the current progress at once. */
   snap(): void
   resize(): void
@@ -567,6 +571,9 @@ export function createConsole(
   let opened = 0
   let lit = 1
   let introduced = false
+  let staged = false
+  /** How much of the line drawing is there. */
+  let sketched = 1
 
   let progress = 0
   let shown = 0
@@ -589,14 +596,14 @@ export function createConsole(
   const focus = new THREE.Vector3()
   const target = new THREE.Vector3()
 
+  const tall = steps.map((step) => ({ ...step, ...step.tall }))
+
   function pose(now: number) {
     const i = Math.min(steps.length - 2, Math.floor(shown))
     const raw = shown - i
     const t = options.reducedMotion ? Math.round(raw) : settle(raw)
-    const a = steps[i]
-    const b = steps[i + 1]
-
     const wide = width / height > 1.05
+    const [a, b] = wide ? [steps[i], steps[i + 1]] : [tall[i], tall[i + 1]]
     const near = (step: number) => (i === step - 1 ? t : i === step ? 1 - t : 0)
     backend = near(2)
     infrastructure = near(3)
@@ -605,11 +612,15 @@ export function createConsole(
     board.position.z = mix(a.board, b.board, t)
     power.position.z = mix(a.power, b.power, t)
     back.position.z = mix(a.back, b.back, t)
-    // On a narrow view the text is underneath, so the lower layers stay close to the mainboard.
+    // On a narrow view the text is above it, so the lower layers stay close to the mainboard.
     if (!wide) {
-      power.position.z += backend * 1.1
-      back.position.z += backend * 2.2 + infrastructure * 0.9
+      const opener = near(4)
+      power.position.z += backend * 1.1 + opener * 1.5
+      back.position.z += backend * 2.2 + infrastructure * 0.9 + opener * 2.4
     }
+    const cleared = (part: 'front' | 'board') => (wide ? 0 : mix(a.clear?.[part] ? 18 : 0, b.clear?.[part] ? 18 : 0, t))
+    front.position.y = cleared('front')
+    board.position.y = cleared('board')
 
     // The acts only play on the first page and fade out as soon as it scrolls away.
     const first = i === 0 ? 1 - smooth(clamp01(t * 3)) : 0
@@ -632,22 +643,25 @@ export function createConsole(
 
     const viewHeight = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360)
     const viewWidth = viewHeight * (width / height)
+    // Small phones have less room under the text, and tablets have more.
+    const short = clamp01((width / height - 0.46) / 0.1)
+    const tablet = clamp01((width / height - 0.6) / 0.1)
     const fit = wide ? Math.min(1, (viewWidth * 0.54) / 7) : Math.min(1, (viewWidth * 0.94) / 7)
-    const filled = wide ? Math.max(viewWidth / 4, viewHeight / 2.267) * 1.02 : (viewWidth / 4) * 0.98
+    const filled = Math.max(viewWidth / 4, viewHeight / 2.267) * 1.02
     // On the first page the console is larger.
-    const large = wide ? 1.09 : THREE.MathUtils.clamp(1.06 - (width / height - 0.46), 1, 1.06)
+    const large = wide ? 1.05 : 1
     const hero = i === 0 ? 1 - t : 0
     const scaleOf = (step: Step) => (step.zoom ? filled : step.scale * fit * (step === steps[0] ? large : 1))
     const scale = Math.exp(mix(Math.log(scaleOf(a)), Math.log(scaleOf(b)), t)) 
-      * (1 - apart * (wide ? 0.22 : 0.34)) * (1 - smooth(drawn) * first * 0.12)
+      * (1 - apart * (wide ? 0.22 : 0.34)) * (1 - smooth(drawn) * first * (wide ? 0.12 : 0.24))
     root.scale.setScalar(scale)
 
     focus.set(...a.focus).lerp(target.set(...b.focus), t)
     focus.multiplyScalar(scale).applyQuaternion(root.quaternion)
-    target.set(wide ? viewWidth * (0.215 - hero * 0.02) * (1 - zoom) : 0, wide ? 0 : viewHeight * (0.23 + dive * 0.05), 0)
+    target.set(wide ? viewWidth * (0.215 - hero * 0.02) * (1 - zoom) : 0, wide ? 0 : -viewHeight * (0.24 + short * 0.03 - tablet * 0.09 + dive * 0.05) * (1 - zoom), 0)
     if (!options.reducedMotion) target.y += Math.sin(now / 1700) * 0.07 * (1 - dive) * (1 - zoom)
     root.position.copy(target).sub(focus)
-    blueprint.update(smooth(drawn) * first, scale)
+    blueprint.update(smooth(drawn) * first, scale, smooth(sketched))
     screen.power(mix(1, lit, first))
 
     // The soft shadow behind the closed console goes as soon as it opens.
@@ -668,10 +682,10 @@ export function createConsole(
     root.visible = leave < 1.2
     hobbies.root.visible = arrived
     if (arrived) {
-      const size = wide ? Math.min(0.95, viewWidth * 0.068) : Math.min(viewWidth * 0.14, viewHeight * 0.072)
+      const size = wide ? Math.min(0.95, viewWidth * 0.068) : Math.min(viewWidth * 0.15, viewHeight * (0.072 - short * 0.011 + tablet * 0.018))
       hobbies.root.scale.setScalar(size)
       hobbies.root.rotation.set(-eased.y * 0.12, eased.x * 0.2, 0)
-      hobbies.root.position.set(wide ? viewWidth * 0.215 : 0, (wide ? viewHeight * -0.03 : viewHeight * 0.2) + (leaving.value - below) * viewHeight, 0)
+      hobbies.root.position.set(wide ? viewWidth * 0.215 : 0, (wide ? viewHeight * -0.03 : viewHeight * (-0.21 - short * 0.03 + tablet * 0.07)) + (leaving.value - below) * viewHeight, 0)
     }
 
     // The lid lifts and slides off the chip, and the lights go down around it.
@@ -680,12 +694,12 @@ export function createConsole(
     lid.visible = slide < 1
     veil.material.uniforms.uOpacity.value = smooth((dive - 0.08) / 0.55) * 0.87
     veil.visible = dive > 0.08
-    // The game sits beside the text on a wide view and has the whole screen on a narrow one.
+    // The game sits beside the text on a wide view and under it on a narrow one.
     const halfWidth = (viewWidth / filled) * 0.2206
     const halfHeight = (viewHeight / filled) * 0.2206
     screen.game.setArea(wide
       ? { left: 0.882 - halfWidth * 0.04, right: 0.882 + halfWidth * 0.9, bottom: 0.5 - halfHeight * 0.78, top: 0.5 + halfHeight * 0.62 }
-      : { left: 0.08, right: 1.68, bottom: 0.1, top: 0.88 })
+      : { left: 0.882 - halfWidth * 0.88, right: 0.882 + halfWidth * 0.88, bottom: 0.5 - halfHeight * 0.76, top: 0.5 + halfHeight * 0.06 })
     screen.show(clamp01((zoom - 0.1) / 0.8), shown > RAYMAN)
     playing = zoom > 0.9
     // Facing the camera, the glass would mirror the brightest lamp in the room.
@@ -725,6 +739,7 @@ export function createConsole(
     return controls.find((c) => c.target === hit?.object)
   }
 
+  let tapped = 0
   /** OpenLF2 has the screen from halfway the way in until the console has left. */
   const fighting = () => root.visible && shown > RAYMAN + 0.3
 
@@ -756,20 +771,28 @@ export function createConsole(
     shown = options.reducedMotion ? progress : THREE.MathUtils.damp(shown, progress, 9, dt)
     eased.x = THREE.MathUtils.damp(eased.x, pointer.x, 4, dt)
     eased.y = THREE.MathUtils.damp(eased.y, pointer.y, 4, dt)
-    if (!introduced) {
-      introduced = true
+    // The drawing is ready behind the loading screen, and the opening starts when that is gone.
+    if (!staged) {
+      staged = true
       if (!options.reducedMotion && progress < 0.1) {
         drawn = 1
         lit = 0
-        introduce()
-      }
+        sketched = 0
+      } else introduced = true
+    }
+    if (!introduced && !loading.value) {
+      introduced = true
+      introduce()
     }
     const rate = options.reducedMotion ? 1 : dt / 0.85
     const towards = (value: number, goal: number, by: number) => value + THREE.MathUtils.clamp(goal - value, -by, by)
-    drawn = towards(drawn, act.value === 'design' ? 1 : 0, rate)
-    opened = towards(opened, act.value === 'build' ? 1 : 0, rate)
-    if (act.value !== 'deploy') lit = towards(lit, 0, rate * 3)
-    else if (opened < 0.15 && drawn < 0.15) lit = towards(lit, 1, rate * 1.2)
+    if (introduced) {
+      sketched = Math.min(1, sketched + dt / 1.5)
+      drawn = towards(drawn, act.value === 'design' ? 1 : 0, rate)
+      opened = towards(opened, act.value === 'build' ? 1 : 0, rate)
+      if (act.value !== 'deploy') lit = towards(lit, 0, rate * 3)
+      else if (opened < 0.15 && drawn < 0.15) lit = towards(lit, 1, rate * 1.2)
+    }
     const dive = pose(now)
     moveControls(dt)
     orders.update(dt, backend, options.reducedMotion)
@@ -812,6 +835,7 @@ export function createConsole(
   start()
 
   return {
+    loaded: screen.loaded,
     setProgress: (v) => { progress = Math.min(steps.length - 1, Math.max(0, v)) },
     setPointer: (x, y) => { if (!options.reducedMotion) pointer.set(x, y) },
     setActive: (v) => {
@@ -836,6 +860,10 @@ export function createConsole(
     highlight: field.highlight,
     press(x, y) {
       held = findControl(x, y)
+      // Up close the buttons are out of view, so a tap on the fight does the moves in turn.
+      if (!held && fighting() && width / height <= 1.05 && raycaster.intersectObject(display).length) {
+        screen.fight.press(MOVES[tapped++ % MOVES.length])
+      }
       if (!held) return false
       held.held = true
       push(held, x, y)

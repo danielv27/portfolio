@@ -18,6 +18,8 @@ export function createBlueprint(
   const drawn = new THREE.Plane(new THREE.Vector3(1, 0, 0), -1e3)
   const ink = new THREE.LineBasicMaterial({ color: INK, clippingPlanes: [drawn], toneMapped: false })
   const lines: THREE.Object3D[] = []
+  const outlined: { geometry: THREE.BufferGeometry; count: number }[] = []
+  const notes: THREE.Object3D[] = []
 
   root.traverse((part) => {
     if (part instanceof THREE.Mesh) part.material.clippingPlanes = [solid]
@@ -25,15 +27,23 @@ export function createBlueprint(
 
   /** Joins points into segments, so everything on one layer is drawn at once. */
   const layer = (group: THREE.Group, outlines: { points: THREE.Vector2[]; z: number; x?: number; y?: number; open?: boolean }[]) => {
-    const points: THREE.Vector3[] = []
+    const pieces: { when: number; from: THREE.Vector3; to: THREE.Vector3 }[] = []
     for (const { points: line, z, x = 0, y = 0, open } of outlines) {
-      line.forEach((a, i) => {
-        if (open && i === line.length - 1) return
-        const b = line[(i + 1) % line.length]
-        points.push(new THREE.Vector3(a.x + x, a.y + y, z), new THREE.Vector3(b.x + x, b.y + y, z))
-      })
+      const sides = line.map((a, i) => ({ a, b: line[(i + 1) % line.length] })).slice(0, open ? -1 : undefined)
+      const whole = sides.reduce((sum, { a, b }) => sum + a.distanceTo(b), 0)
+      let past = 0
+      for (const { a, b } of sides) {
+        const long = a.distanceTo(b)
+        const count = Math.max(1, Math.ceil(long / 0.06))
+        const point = (k: number) => new THREE.Vector3(a.x + (b.x - a.x) * k + x, a.y + (b.y - a.y) * k + y, z)
+        for (let i = 0; i < count; i++) pieces.push({ when: (past + (long * i) / count) / whole, from: point(i / count), to: point((i + 1) / count) })
+        past += long
+      }
     }
-    const drawn = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(points), ink)
+    // In this order all outlines grow at the same time.
+    pieces.sort((a, b) => a.when - b.when)
+    const drawn = new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pieces.flatMap(({ from, to }) => [from, to])), ink)
+    outlined.push({ geometry: drawn.geometry, count: pieces.length })
     group.add(drawn)
     lines.push(drawn)
   }
@@ -78,7 +88,7 @@ export function createBlueprint(
     [-x - gap - tick, -y], [-x - gap + tick, -y], [-x - gap - tick, y], [-x - gap + tick, y],
   ].map(([a, b]) => new THREE.Vector3(a, b, top))), ink)
   front.add(measures)
-  lines.push(measures)
+  notes.push(measures)
   for (const [text, place, turn] of [['182 mm', [0, -y - low], 0], ['83.5 mm', [-x - gap, 0], Math.PI / 2]] as const) {
     const label = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.3), new THREE.MeshBasicMaterial({
       map: drawing(512, 128, (g) => {
@@ -93,15 +103,17 @@ export function createBlueprint(
     label.position.set(place[0], place[1], top)
     label.rotation.z = turn
     front.add(label)
-    lines.push(label)
+    notes.push(label)
   }
 
   const axis = new THREE.Vector3()
   return {
-    /** 0 is the solid console, 1 the drawing. In between the cut moves across it. */
-    update(share: number, scale: number) {
+    /** 0 is the solid console, 1 the drawing. In between the cut moves across it. `sketched` is how much of its lines is there. */
+    update(share: number, scale: number, sketched: number) {
       const visible = share > 0.001
-      for (const line of lines) line.visible = visible
+      for (const line of lines) line.visible = visible && sketched > 0
+      for (const note of notes) note.visible = visible && sketched === 1
+      for (const { geometry, count } of outlined) geometry.setDrawRange(0, Math.ceil(count * sketched) * 2)
       axis.set(1, 0, 0).applyQuaternion(root.quaternion)
       const cut = visible ? axis.dot(root.position) + THREE.MathUtils.lerp(x + 0.7, -x - 0.7, share) * scale : 1e3
       solid.normal.copy(axis).negate()

@@ -4,7 +4,7 @@
     <HomelabSection />
 
     <div class="stage-content">
-      <div class="step step-opener">
+      <div id="open-source" class="step step-opener">
         <div class="step-inner">
           <div class="step-text">
             <h2>Open source for the PS Vita</h2>

@@ -12,7 +12,7 @@
       </div>
     </section>
 
-    <section v-for="layer in layers" :key="layer.title" class="step" :class="layer.class">
+    <section v-for="layer in layers" :key="layer.title" class="step step-layer" :class="layer.class">
       <div class="step-inner">
         <div class="step-text">
           <h2>{{ layer.title }}</h2>
@@ -57,7 +57,7 @@ const layers = [
   },
   {
     title: 'Infrastructure',
-    text: 'Pipelines that test, scan and release every change, and containers that are replaced automatically when one crashes.',
+    text: 'Pipelines that test, scan and release every change, and containers that recover on their own after a crash.',
     tools: ['AWS', 'Kubernetes', 'Terraform', 'GitHub Actions'] as Tech[],
     demo: {
       label: 'Knock one out',

@@ -42,11 +42,11 @@
 
 .step-inner {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   width: 100%;
   height: 100vh;
   height: 100svh;
-  padding: 5rem 1.5rem 2rem;
+  padding: 6.25rem 1.5rem 2rem;
 }
 
 .step-hold .step-inner {
@@ -200,4 +200,19 @@
   inset: 0;
   z-index: 10;
   background: #2f6bf2;
+}
+
+/* The first page comes in once the loading screen opens. */
+.loading .letter,
+.loading .role,
+.loading .claim {
+  animation-play-state: paused;
+}
+
+/* The short texts sit a little lower on tall phones, closer to the console. */
+@media (max-aspect-ratio: 21/20) {
+  .step-layer .step-inner,
+  .step-openlf2 .step-inner {
+    padding-top: clamp(6.25rem, 34svh - 8rem, 13rem);
+  }
 }

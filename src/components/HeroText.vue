@@ -20,8 +20,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 import ActWord from '@components/ActWord.vue'
+import { loading } from '@/loader'
 
 const WEIGHT = 800
 const title = ref<HTMLElement>()
@@ -73,12 +74,13 @@ onMounted(() => {
   weights = letters.value.map(() => WEIGHT)
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   // The letters come in first.
-  setTimeout(() => {
+  const listen = () => setTimeout(() => {
     if (!title.value) return
     window.addEventListener('pointermove', onMove, { passive: true })
     window.addEventListener('resize', measure)
     document.documentElement.addEventListener('pointerleave', onLeave)
   }, 1700)
+  watch(loading, (busy) => { if (!busy) listen() }, { immediate: true })
 })
 
 onUnmounted(() => {

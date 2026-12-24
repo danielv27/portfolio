@@ -210,7 +210,7 @@ export function createScreen(portraitSrc: string, logoSrc: string, still: boolea
   overlay.draw()
 
   const load = (src: string) => new THREE.ImageLoader().loadAsync(src)
-  Promise.all([load(portraitSrc), load(logoSrc), document.fonts.ready]).then(([image, logo]) => {
+  const loaded = Promise.all([load(portraitSrc), load(logoSrc), document.fonts.ready]).then(([image, logo]) => {
     portrait.image = image
     portrait.anisotropy = 8
     portrait.needsUpdate = true
@@ -219,6 +219,7 @@ export function createScreen(portraitSrc: string, logoSrc: string, still: boolea
   }).catch(() => { /* The ribbons play without the portrait. */ })
 
   return {
+    loaded,
     material,
     game,
     fight,

@@ -30,5 +30,5 @@ export function introduce() {
   timer = window.setTimeout(() => {
     perform('build')
     timer = window.setTimeout(() => perform('deploy', 1100), 1900)
-  }, 1900)
+  }, 2500)
 }

@@ -4,8 +4,8 @@
       <a href="#top" aria-label="Daniel Verner, back to top" class="pointer-events-auto flex h-[3.25rem] items-center rounded-full bg-white px-5">
         <span class="logo" :style="{ maskImage: `url(${logo})`, WebkitMaskImage: `url(${logo})` }" />
       </a>
-      <div class="pointer-events-auto flex items-center gap-7 rounded-full bg-white p-1 font-semibold text-ink lg:pl-7">
-        <a v-for="item in items" :key="item.href" :href="item.href" class="hidden py-2 decoration-2 underline-offset-8 hover:underline lg:block">
+      <div class="pointer-events-auto flex items-center gap-3.5 rounded-full xl:gap-7 bg-white p-1 font-semibold text-ink lg:pl-7">
+        <a v-for="item in items" :key="item.href" :href="item.href" class="hidden whitespace-nowrap py-2 decoration-2 underline-offset-8 hover:underline lg:block">
           {{ item.label }}
         </a>
         <a href="resume.pdf" target="_blank" rel="noopener" class="btn btn-solid min-h-11 px-5">
@@ -20,9 +20,11 @@
 import logo from '@assets/logo.png'
 
 const items = [
-  { label: 'At work', href: '#experience' },
-  { label: 'Education', href: '#education' },
-  { label: 'Projects', href: '#work' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Degrees', href: '#education' },
+  { label: 'Thesis work', href: '#thesis' },
+  { label: 'Homelab', href: '#homelab' },
+  { label: 'Open source', href: '#open-source' },
   { label: 'Hobbies', href: '#hobbies' },
   { label: 'Contact', href: '#contact' },
 ]

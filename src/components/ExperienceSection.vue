@@ -14,7 +14,7 @@
             <span>{{ period(job) }} <span class="whitespace-nowrap">({{ duration(job) }})</span></span>
             <a v-if="job.product" :href="job.product.link" target="_blank" rel="noopener" class="font-semibold underline decoration-2 underline-offset-4">{{ job.product.name }}</a>
           </p>
-          <ul class="mt-8 list-disc space-y-3 pl-5 md:mt-7 md:space-y-2.5 md:text-lg">
+          <ul class="mt-5 list-disc space-y-1.5 pl-5 text-[0.9375rem] md:mt-7 md:space-y-2.5 md:text-lg">
             <li v-for="point in job.points" :key="point" class="pl-1">{{ point }}</li>
           </ul>
         </div>
@@ -46,7 +46,7 @@ interface Job {
 }
 
 const monthName = ([year, month]: [number, number]) =>
-  new Date(year, month - 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  new Date(year, month - 1).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })
 
 const period = ({ start, end }: Job) => `${monthName(start)} to ${end ? monthName(end) : 'now'}`
 
@@ -70,11 +70,9 @@ const jobs: Job[] = [
     start: [2025, 1],
     link: 'https://www.myparcel.com',
     points: [
-      'Build integrations with carriers and marketplaces',
-      'Set up the warehouse integrations from scratch',
-      'Build web apps to manage shipments and track orders',
-      'Maintain the pipelines that test, scan and release every service',
-      'Help customers and fix problems in production',
+      'Build integrations with external systems',
+      'Build customer-facing web apps',
+      'Help customers and fix production issues',
     ],
   },
   {
@@ -89,9 +87,8 @@ const jobs: Job[] = [
     link: 'https://www.dongit.nl',
     product: { name: 'Security Reporter', link: 'https://securityreporter.com' },
     points: [
-      'Core developer of Reporter, a platform for penetration testing',
-      'Moved the frontend from Laravel to Vue.js, step by step',
-      'Set up the first frontend tests with Vitest and Playwright',
+      'Core developer of a pentesting platform',
+      'Moved the frontend to Vue.js, with tests',
     ],
   },
   {
@@ -105,9 +102,8 @@ const jobs: Job[] = [
     end: [2023, 7],
     link: 'https://www.capisoft.nl',
     points: [
-      'Built web, mobile and desktop apps for clients',
-      'Led the frontend work and helped plan new features',
-      'Added tests to existing codebases before changing them',
+      'Built web, mobile and desktop apps',
+      'Led the frontend work',
     ],
   },
 ]
@@ -116,10 +112,10 @@ const jobs: Job[] = [
 <style scoped>
 .job {
   display: grid;
-  gap: 3rem;
+  gap: 2rem;
   margin-top: 1.25rem;
   border-radius: 2rem;
-  padding: 2.5rem 1.5rem;
+  padding: 2rem 1.5rem;
 }
 
 @media (min-width: 768px) {
@@ -133,7 +129,7 @@ const jobs: Job[] = [
     grid-template-columns: 1.1fr 1fr;
     align-items: center;
     gap: 4rem;
-    min-height: 31rem;
+    min-height: 27rem;
     margin-top: 2.5rem;
     border-radius: 2.5rem;
     padding: 3rem 3.5rem;

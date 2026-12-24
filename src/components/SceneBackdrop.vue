@@ -11,6 +11,7 @@ import portrait from '@assets/profile-cutout.webp'
 import rayman from '@/data/rayman.json'
 import { jumps } from '@/jump'
 import { count, functions, pickedIndex } from '@/scene/rayman'
+import { load } from '@/loader'
 import { hobby } from '@/scene/play'
 import { steps, SWAP } from '@/scene/steps'
 import type { ConsoleScene } from '@/scene/console'
@@ -39,12 +40,28 @@ function onScroll() {
     if (centres[i] <= middle) progress = i + Math.min(1, (middle - centres[i]) / (centres[i + 1] - centres[i]))
   }
   scene?.setProgress(progress)
+  clearView()
 
   const i = Math.min(steps.length - 2, Math.floor(progress))
   const t = Math.min(1, Math.max(0, (progress - i - 0.4) / 0.2))
   const from = channels(steps[i].ground)
   const to = channels(steps[i + 1].ground)
   ground.value = `rgb(${from.map((c, k) => Math.round(c + (to[k] - c) * t)).join(' ')})`
+}
+
+/**
+ * On a view taller than wide a new text would pass over the console on its way up, so it fades in near its place.
+ * The hobbies come in together with their objects.
+ */
+function clearView() {
+  const tall = window.innerWidth / window.innerHeight <= 1.05
+  inners.slice(1, -1).forEach((inner) => {
+    const away = inner.getBoundingClientRect().top / window.innerHeight
+    const seen = tall ? Math.min(1, Math.max(0, 1 - (away - 0.03) / 0.15)) : 1
+    const text = inner.firstElementChild as HTMLElement
+    text.style.opacity = seen === 1 ? '' : String(seen)
+    text.style.pointerEvents = seen < 0.5 ? 'none' : ''
+  })
 }
 
 function toNdc(event: PointerEvent): [number, number] {
@@ -108,7 +125,7 @@ function onResize() {
   onScroll()
 }
 
-onMounted(async () => {
+onMounted(() => {
   // The steps live in the sections that scroll over this backdrop.
   inners = [...document.querySelectorAll<HTMLElement>('.step-inner')]
   onScroll()
@@ -122,6 +139,11 @@ onMounted(async () => {
     .then((data) => { functions.value = data })
     .catch(() => { /* The section still reads without the function names. */ })
 
+  load(showConsole())
+})
+
+/** Done once the console has been drawn for the first time. */
+async function showConsole() {
   try {
     const { createConsole } = await import('@/scene/console')
     if (gone) return
@@ -142,10 +164,13 @@ onMounted(async () => {
       scene?.setActive(visible.size > 0)
     })
     document.querySelectorAll('.step').forEach((step) => observer!.observe(step))
+    await scene.loaded
+    // The first frames prepare everything, which takes the longest.
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
   } catch (error) {
     console.warn('3D view unavailable, showing the text only.', error)
   }
-})
+}
 
 onUnmounted(() => {
   gone = true

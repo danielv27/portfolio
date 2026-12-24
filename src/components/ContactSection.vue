@@ -4,7 +4,7 @@
       <div>
         <h2 class="text-4xl font-extrabold md:text-6xl">Let's build something</h2>
         <p class="mt-6 max-w-[48ch] text-lg">
-          Have a job or a project in mind? Send me a message and I'll reply by email.
+          I'm always open to hearing about new projects and ideas. Send me a message and I'll reply by email.
         </p>
         <img :src="portrait" width="800" height="800" loading="lazy" alt="Daniel Verner" class="mt-8 aspect-square w-52 rounded-[2rem] object-cover lg:w-[clamp(10rem,30svh,18rem)]" />
         <p class="mt-8 flex gap-6">

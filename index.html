@@ -7,8 +7,101 @@
     <meta name="description" content="Daniel Verner is a full-stack software engineer in Amsterdam who works on interfaces, backend services and the infrastructure that runs them."/>
     <meta name="theme-color" content="#bfe3ff"/>
     <title>Daniel Verner, software engineer</title>
+    <style>
+        #loader { position: fixed; inset: 0; z-index: 50; overflow: hidden; display: grid; place-items: center; }
+        #loader > div { position: relative; width: min(74vw, 27rem); aspect-ratio: 672 / 318; }
+        /* The shadow is the page's colour, so the screen can become a window to what is behind it. */
+        #loader i { position: absolute; left: 20.24%; top: 13.4%; width: 59.52%; height: 71.3%; box-shadow: 0 0 0 200vmax #bfe3ff; background: #bfe3ff; }
+        #loader svg { position: absolute; inset: 0; overflow: visible; fill: none; stroke: #1746c7; stroke-width: 3; }
+        #loader .line { stroke-dasharray: 1; animation: draw 0.9s cubic-bezier(0.65, 0, 0.35, 1) backwards; }
+        #loader rect.brick { stroke: none; opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(0.3); transition: opacity 0.2s, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        #loader rect.on { opacity: 1; transform: none; }
+        #loader.open i { background: transparent; transition: background-color 0.25s; }
+        #loader.open rect.brick { opacity: 0; transform: scale(0.3); }
+        @keyframes draw { from { stroke-dashoffset: 1; } }
+        @media (prefers-reduced-motion: reduce) {
+            #loader .line { animation: none; }
+            #loader rect.brick { transition: none; }
+        }
+    </style>
+    <noscript><style>#loader { display: none; }</style></noscript>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Loading">
+    <div>
+        <i></i>
+        <svg viewBox="-336 -159 672 318" aria-hidden="true">
+            <rect class="line" pathLength="1" x="-330" y="-151" width="660" height="302" rx="148"/>
+            <rect class="line" pathLength="1" x="-200" y="-116" width="400" height="227"/>
+            <circle class="line" pathLength="1" cx="-260" cy="-50" r="44"/>
+            <path class="line" pathLength="1" d="M-268-80h16v22h22v16h-22v22h-16v-22h-22v-16h22z"/>
+            <circle class="line" pathLength="1" cx="-260" cy="42" r="30"/>
+            <circle class="line" pathLength="1" cx="260" cy="42" r="30"/>
+            <circle class="line" pathLength="1" cx="260" cy="-77" r="16"/>
+            <circle class="line" pathLength="1" cx="287" cy="-50" r="16"/>
+            <circle class="line" pathLength="1" cx="260" cy="-23" r="16"/>
+            <circle class="line" pathLength="1" cx="233" cy="-50" r="16"/>
+        </svg>
+    </div>
+</div>
+<script>
+    // The screen of the console fills with the bricks of its game while the page loads, then opens on to the page.
+    (function () {
+        var COLUMNS = 14, ROWS = 7, GAP = 5
+        var screen = document.getElementById('loader'), svg = screen.querySelector('svg'), bricks = []
+        var wide = (400 - GAP * (COLUMNS + 3)) / COLUMNS, high = (227 - GAP * (ROWS + 3)) / ROWS
+        var stops = [[41, 140, 255], [51, 217, 179], [255, 133, 82]]
+        for (var c = 0; c < COLUMNS; c++) for (var r = ROWS - 1; r >= 0; r--) {
+            var brick = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+            var at = (c / (COLUMNS - 1)) * 2, k = Math.min(1, Math.floor(at)), t = at - k
+            brick.setAttribute('class', 'brick')
+            brick.setAttribute('x', -200 + GAP * 2 + c * (wide + GAP))
+            brick.setAttribute('y', -116 + GAP * 2 + r * (high + GAP))
+            brick.setAttribute('width', wide)
+            brick.setAttribute('height', high)
+            brick.setAttribute('fill', 'rgb(' + stops[k].map(function (v, i) { return Math.round(v + (stops[k + 1][i] - v) * t) }) + ')')
+            svg.appendChild(brick)
+            bricks.push(brick)
+        }
+        var goal = 0.05, shown = 0, last = performance.now(), full
+        function step(now) {
+            var dt = Math.min(0.05, (now - last) / 1000)
+            last = now
+            // It keeps creeping between two parts, so it never looks stuck.
+            if (goal < 1) goal = Math.min(0.97, goal + dt * 0.03)
+            shown = Math.min(goal, shown + dt * (goal === 1 ? 2.6 : 0.9))
+            for (var i = 0; i < bricks.length; i++) if (i < shown * bricks.length) bricks[i].classList.add('on')
+            if (shown < 1) requestAnimationFrame(step)
+            else full && full()
+        }
+        requestAnimationFrame(step)
+
+        function open(opening) {
+            var still = matchMedia('(prefers-reduced-motion: reduce)').matches
+            var hole = screen.querySelector('i').getBoundingClientRect()
+            var scale = Math.max(innerWidth / hole.width, innerHeight / hole.height) * 1.15
+            screen.classList.add('open')
+            var move = still
+                ? screen.animate({ opacity: [1, 0] }, { duration: 200, fill: 'forwards' })
+                : screen.firstElementChild.animate({ transform: ['none', 'scale(' + scale + ')'] }, { duration: 850, delay: 160, easing: 'cubic-bezier(0.7, 0, 0.3, 1)', fill: 'forwards' })
+            setTimeout(opening, still ? 0 : 520)
+            return move.finished.then(function () { screen.remove() })
+        }
+        window.loader = {
+            reach: function (share) { goal = Math.max(goal, Math.min(0.97, share)) },
+            finish: function (opening) {
+                // A tab in the background draws no frames, and has nobody to show this to.
+                if (document.hidden) { screen.remove(); opening(); return Promise.resolve() }
+                goal = 1
+                return new Promise(function (done) { full = done }).then(function () {
+                    return new Promise(function (done) { setTimeout(done, 180) })
+                }).then(function () { return open(opening) })
+            }
+        }
+        // Whatever goes wrong, the page is never kept hidden.
+        setTimeout(function () { screen.remove() }, 14000)
+    })()
+</script>
 <div id="app"></div>
 <script type="module" src="/src/main.ts"></script>
 </body>
