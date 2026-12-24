@@ -6,14 +6,14 @@ export const jumps = ref(0)
 const EASE = 'cubic-bezier(0.76, 0, 0.24, 1)'
 let target: HTMLElement | null = null
 
-/** Links to a far section go behind a curtain; nearby ones scroll as usual. */
+/** Links to a section go behind a curtain, unless the page is already there. */
 async function onClick(event: MouseEvent) {
   if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
   const hash = (event.target as Element).closest?.('a')?.getAttribute('href')
   if (!hash || !/^#./.test(hash)) return
   const section = document.getElementById(hash.slice(1))
   if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  if (!target && Math.abs(section.getBoundingClientRect().top) < window.innerHeight * 1.5) return
+  if (!target && Math.abs(section.getBoundingClientRect().top) < window.innerHeight * 0.1) return
 
   event.preventDefault()
   const busy = target !== null

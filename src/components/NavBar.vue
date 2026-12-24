@@ -4,7 +4,7 @@
       <a href="#top" aria-label="Daniel Verner, back to top" class="pointer-events-auto flex h-[3.25rem] items-center rounded-full bg-white px-5">
         <span class="logo" :style="{ maskImage: `url(${logo})`, WebkitMaskImage: `url(${logo})` }" />
       </a>
-      <div class="pointer-events-auto flex items-center gap-3.5 rounded-full xl:gap-7 bg-white p-1 font-semibold text-ink lg:pl-7">
+      <div class="menu pointer-events-auto flex items-center rounded-full bg-white p-1 font-semibold text-ink lg:pl-7">
         <a v-for="item in items" :key="item.href" :href="item.href" class="hidden whitespace-nowrap py-2 decoration-2 underline-offset-8 hover:underline lg:block">
           {{ item.label }}
         </a>
@@ -31,6 +31,10 @@ const items = [
 </script>
 
 <style scoped>
+.menu {
+  gap: clamp(0.875rem, 3.5vw - 1.4rem, 1.75rem);
+}
+
 .logo {
   display: block;
   width: 4.25rem;

@@ -9,7 +9,7 @@
             <h3 class="text-3xl font-extrabold md:text-4xl">AST Insight</h3>
             <p class="mt-3 text-cobalt-pale">Master's thesis, University of Amsterdam, 2024</p>
             <p class="mt-6 md:text-lg lg:mt-5 lg:text-base xl:text-lg">
-              Finds buffer overflows, a common security hole in C, and suggests how to fix them.
+              Finds vulnerabilities in C code and suggests how to fix them.
             </p>
             <p class="mt-6 font-display text-xl font-bold md:text-2xl">Found 852 bugs that three existing tools missed</p>
             <TechList class="mt-7 lg:mt-6" :names="['Python', 'C', 'Vue.js']" />
